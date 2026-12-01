@@ -13,7 +13,6 @@
       --accent: #0284c7;
       --accent-soft: #e0f2fe;
       --kb-teal: #009688;
-      --kb-dark: #102a43;
       --text: #1e293b;
       --muted: #64748b;
       --border: #cbd5e1;
@@ -75,7 +74,6 @@
       padding-bottom: 8px;
     }
 
-    /* แถบ Current board + Setup board แบบรวมในหน้าเดียว */
     .board-topbar {
       display: flex;
       flex-wrap: wrap;
@@ -109,7 +107,7 @@
       background: #fff;
       cursor: pointer;
       text-align: left;
-      transition: all 0.15s ease;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
     }
 
     .board-tile:hover {
@@ -260,6 +258,19 @@
 
     .btn-teal:hover { opacity: 0.92; }
 
+    .btn-upload {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 7px 14px;
+      border-radius: 7px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-upload:hover { background: #0a2c4c; }
+
     #blocklyDiv {
       height: 450px;
       width: 100%;
@@ -280,7 +291,6 @@
       overflow-y: auto;
     }
 
-    /* แถบ Serial Monitor แบบในหน้าเดียว */
     .serial-panel {
       border: 1px solid var(--border);
       border-radius: 10px;
@@ -376,13 +386,12 @@
   <header>
     <div class="container">
       <h1>Code & Mission Submission</h1>
-      <p>ขั้นที่ 4: Mission & Mastery — เลือกบอร์ด ตั้งค่าพอร์ต ต่อบล็อก/เขียนโค้ด และส่งงานพร้อมแนบคลิปจบในหน้าเดียว</p>
+      <p>ขั้นที่ 4: Mission & Mastery — เลือกบอร์ด ตั้งค่าพอร์ต ต่อบล็อก/เขียนโค้ด อัปโหลด และส่งงานพร้อมแนบคลิปในหน้าเดียว</p>
     </div>
   </header>
 
   <main class="container">
     <form id="missionForm">
-      <!-- 1. เลือกบอร์ด + ตั้งค่าพอร์ต + ภารกิจ (รวมในหน้าเดียว ไม่ต้องเปิดหลายหน้า) -->
       <section class="card">
         <h2>1. เลือกบอร์ด ตั้งค่าพอร์ต และภารกิจ</h2>
 
@@ -444,9 +453,8 @@
         <div id="missionBanner" class="mission-banner"></div>
       </section>
 
-      <!-- 2. เลือกรูปแบบการส่งโค้ด 3 แบบ + แถบเชื่อมต่อ/Serial ในหน้าเดียว -->
       <section class="card">
-        <h2>2. เขียนหรือส่งโค้ด (3 รูปแบบ) และเชื่อมต่อบอร์ด</h2>
+        <h2>2. เขียนหรือส่งโค้ด (3 รูปแบบ) อัปโหลด และเชื่อมต่อบอร์ด</h2>
         <div class="mode-tabs">
           <button type="button" class="mode-btn active" id="tab-text" onclick="switchMode('text')">
             แบบที่ 1: เขียนโค้ดตัวอักษรในเว็บ
@@ -459,30 +467,29 @@
           </button>
         </div>
 
-        <!-- แบบที่ 1: เขียนโค้ดตัวอักษร -->
         <div id="panel-text">
           <div class="toolbar">
             <button type="button" class="btn-secondary" onclick="loadStarterForSelection()">โหลดโค้ดตั้งต้น</button>
             <button type="button" class="btn-secondary" onclick="downloadTextCode()">ดาวน์โหลดไฟล์โค้ด (.ino)</button>
-            <button type="button" class="btn-teal" onclick="connectWebSerial()">เชื่อมต่อบอร์ด (Web Serial)</button>
+            <button type="button" class="btn-teal" onclick="connectWebSerial()">เชื่อมต่อพอร์ต</button>
+            <button type="button" class="btn-upload" onclick="uploadCurrentCode()">อัปโหลดโค้ด</button>
           </div>
           <textarea id="textCodeInput" class="code-editor" spellcheck="false"></textarea>
         </div>
 
-        <!-- แบบที่ 2: ต่อบล็อกสไตล์ KBIDE ครบทั้งชุด 1 และชุด 2 -->
         <div id="panel-block" class="hidden">
           <div class="toolbar">
             <span class="board-tag" id="blockBoardLabel">ชุดบล็อก: IPST-WiFi</span>
             <button type="button" class="btn-secondary" onclick="generateFromBlocks()">อัปเดตโค้ดจากบล็อก</button>
             <button type="button" class="btn-secondary" onclick="clearBlocks()">ล้างบล็อกทั้งหมด</button>
-            <button type="button" class="btn-teal" onclick="connectWebSerial()">เชื่อมต่อบอร์ด (Web Serial)</button>
+            <button type="button" class="btn-teal" onclick="connectWebSerial()">เชื่อมต่อพอร์ต</button>
+            <button type="button" class="btn-upload" onclick="uploadCurrentCode()">อัปโหลดโค้ด</button>
           </div>
           <div id="blocklyDiv"></div>
           <label>ตัวอย่างโค้ดที่ได้จากการต่อบล็อก (ส่งพร้อมโครงสร้างบล็อกและชื่อบอร์ด)</label>
           <div id="blockGeneratedCode" class="generated-preview">// เลือกบอร์ดและต่อบล็อกด้านบน แล้วกด "อัปเดตโค้ดจากบล็อก"</div>
         </div>
 
-        <!-- แบบที่ 3: อัปโหลดไฟล์โค้ด -->
         <div id="panel-file" class="hidden">
           <div class="form-group">
             <label for="codeFileInput">เลือกไฟล์โค้ดจากเครื่อง (.ino, .py, .cpp, .c, .txt, .xml, .json)</label>
@@ -490,10 +497,9 @@
           </div>
         </div>
 
-        <!-- แถบ Serial Monitor แบบกระชับในหน้าเดียว -->
         <div class="serial-panel">
           <div class="serial-header">
-            <span>SERIAL MONITOR</span>
+            <span>SERIAL MONITOR & UPLOAD LOG</span>
             <span id="serialConnState">สถานะ: พร้อมใช้งาน</span>
           </div>
           <div class="serial-body">
@@ -508,7 +514,7 @@
               <button type="button" class="btn-teal" onclick="sendSerialMessage()">SEND</button>
               <button type="button" class="btn-secondary" onclick="clearSerialLog()">ล้างข้อความ</button>
             </div>
-            <div class="serial-log" id="serialLogBox">[พร้อมรับ-ส่งข้อความกับบอร์ดและดูค่าทดสอบ]</div>
+            <div class="serial-log" id="serialLogBox">[พร้อมรับ-ส่งข้อความกับบอร์ดและดูสถานะการอัปโหลด]</div>
           </div>
           <div class="serial-footer">
             <span id="statusBoardText">Board : IPST-WiFi</span>
@@ -522,7 +528,6 @@
         </div>
       </section>
 
-      <!-- 3. ส่วนแนบคลิปวิดีโอ (มีในทุกแบบการส่ง) -->
       <section class="card">
         <h2>3. หลักฐานการผ่านภารกิจ <span class="badge-req">จำเป็นในทุกแบบ</span></h2>
         <div class="clip-box">
@@ -639,7 +644,6 @@
       }
     };
 
-    // --- ชุดบล็อกเมนูชุดที่ 1 ---
     Blockly.Blocks["kb_gpio_preset_adc"] = {
       init: function () {
         this.appendDummyInput()
@@ -918,7 +922,6 @@
       }
     };
 
-    // --- ชุดบล็อกเมนูชุดที่ 2 ---
     Blockly.Blocks["kb_fn_do"] = {
       init: function () {
         this.appendDummyInput()
@@ -1306,6 +1309,7 @@
     let currentMode = "text";
     let workspace = null;
     let serialPortObj = null;
+    let activeBoardForBlockly = null;
 
     function renderBoardTiles() {
       const q = (document.getElementById("boardSearch").value || "").trim().toLowerCase();
@@ -1381,7 +1385,7 @@ void loop() {
 }`;
     }
 
-    function refreshBlocklyForBoard() {
+    function ensureBlocklyWorkspace() {
       const board = document.getElementById("boardSelect").value;
       document.getElementById("blockBoardLabel").textContent = `ชุดบล็อก: ${board}`;
       const xmlString = buildToolboxXml(board);
@@ -1389,14 +1393,20 @@ void loop() {
       if (!workspace) {
         workspace = Blockly.inject("blocklyDiv", {
           toolbox: xmlString,
-          scrollbars: true
+          scrollbars: true,
+          trashcan: true
         });
         workspace.addChangeListener(generateFromBlocks);
-      } else {
+        activeBoardForBlockly = board;
+        generateFromBlocks();
+      } else if (activeBoardForBlockly !== board) {
         workspace.updateToolbox(xmlString);
+        activeBoardForBlockly = board;
+        generateFromBlocks();
       }
-      generateFromBlocks();
-      setTimeout(() => Blockly.svgResize(workspace), 50);
+      setTimeout(() => {
+        if (workspace) Blockly.svgResize(workspace);
+      }, 60);
     }
 
     function onBoardOrMissionChange() {
@@ -1405,7 +1415,7 @@ void loop() {
       updateMissionBanner();
       loadStarterForSelection();
       if (currentMode === "block") {
-        refreshBlocklyForBoard();
+        ensureBlocklyWorkspace();
       }
     }
 
@@ -1416,14 +1426,26 @@ void loop() {
         document.getElementById("panel-" + m).classList.toggle("hidden", m !== mode);
       });
       if (mode === "block") {
-        refreshBlocklyForBoard();
+        ensureBlocklyWorkspace();
       }
+    }
+
+    function getActiveCodePayload() {
+      if (currentMode === "block") {
+        generateFromBlocks();
+        return document.getElementById("blockGeneratedCode").textContent;
+      }
+      if (currentMode === "text") {
+        return document.getElementById("textCodeInput").value;
+      }
+      const f = document.getElementById("codeFileInput").files[0];
+      return f ? `// File selected: ${f.name}` : "";
     }
 
     function downloadTextCode() {
       const board = document.getElementById("boardSelect").value.toLowerCase().replace(/[^a-z0-9]+/g, "-");
       const missionId = document.getElementById("missionSelect").value;
-      const content = document.getElementById("textCodeInput").value;
+      const content = getActiveCodePayload();
       const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
@@ -1435,7 +1457,7 @@ void loop() {
       const baud = Number(document.getElementById("baudSelect").value) || 115200;
       const logBox = document.getElementById("serialLogBox");
       if (!("serial" in navigator)) {
-        logBox.innerHTML += `\n[แจ้งเตือน] เบราว์เซอร์นี้ไม่รองรับ Web Serial โดยตรง — สามารถดาวน์โหลดไฟล์โค้ดไปเปิดในโปรแกรมบอร์ดได้ทันที`;
+        logBox.innerHTML += `\n[แจ้งเตือน] เบราว์เซอร์นี้ไม่รองรับ Web Serial — กด "ดาวน์โหลดไฟล์โค้ด (.ino)" เพื่อเปิดในโปรแกรมบอร์ดได้ทันที`;
         logBox.scrollTop = logBox.scrollHeight;
         return;
       }
@@ -1445,10 +1467,37 @@ void loop() {
         document.getElementById("serialConnState").textContent = `สถานะ: เชื่อมต่อแล้ว (${baud})`;
         logBox.innerHTML += `\n[เชื่อมต่อพอร์ตสำเร็จ @ ${baud}]`;
         logBox.scrollTop = logBox.scrollHeight;
-      } catch (err) {
+      } catch {
         logBox.innerHTML += `\n[ไม่ได้เลือกพอร์ตหรือยกเลิกการเชื่อมต่อ]`;
         logBox.scrollTop = logBox.scrollHeight;
       }
+    }
+
+    async function uploadCurrentCode() {
+      const logBox = document.getElementById("serialLogBox");
+      const board = document.getElementById("boardSelect").value;
+      const payload = getActiveCodePayload();
+
+      if (!payload.trim()) {
+        alert("ยังไม่มีโค้ดหรือไฟล์โค้ดสำหรับอัปโหลดครับ");
+        return;
+      }
+
+      if (serialPortObj && serialPortObj.writable) {
+        try {
+          const writer = serialPortObj.writable.getWriter();
+          const encoder = new TextEncoder();
+          await writer.write(encoder.encode(payload + "\n"));
+          writer.releaseLock();
+          document.getElementById("serialConnState").textContent = "สถานะ: อัปโหลดโค้ดผ่านพอร์ตแล้ว";
+          logBox.innerHTML += `\n[UPLOAD] ส่งโค้ดไปยังบอร์ด ${board} ผ่านพอร์ตอนุกรมสำเร็จ`;
+        } catch {
+          logBox.innerHTML += `\n[UPLOAD ERROR] ส่งข้อมูลไปที่พอร์ตไม่สำเร็จ`;
+        }
+      } else {
+        logBox.innerHTML += `\n[UPLOAD READY] เตรียมโค้ดของบอร์ด ${board} เรียบร้อย (หากต้องการส่งตรงเข้าพอร์ต ให้กด "เชื่อมต่อพอร์ต" บน Chrome/Edge หรือดาวน์โหลดไฟล์ .ino)`;
+      }
+      logBox.scrollTop = logBox.scrollHeight;
     }
 
     async function sendSerialMessage() {
