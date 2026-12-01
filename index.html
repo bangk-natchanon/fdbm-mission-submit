@@ -251,7 +251,7 @@
   <header>
     <div class="container">
       <h1>Code & Mission Submission</h1>
-      <p>ขั้นที่ 4: Mission & Mastery — รองรับการเพิ่ม/เปลี่ยนภารกิจ และบล็อกแยกตามบอร์ดพร้อมเมนูย่อยครบ</p>
+      <p>ขั้นที่ 4: Mission & Mastery — รองรับการเพิ่ม/เปลี่ยนภารกิจ และบล็อกสไตล์ MicroBlock / KBIDE แยกตามบอร์ด</p>
     </div>
   </header>
 
@@ -300,7 +300,7 @@
             แบบที่ 1: เขียนโค้ดตัวอักษรในเว็บ
           </button>
           <button type="button" class="mode-btn" id="tab-block" onclick="switchMode('block')">
-            แบบที่ 2: ต่อบล็อกในเว็บ (แยกตามบอร์ด)
+            แบบที่ 2: ต่อบล็อกในเว็บ (MicroBlock / KBIDE)
           </button>
           <button type="button" class="mode-btn" id="tab-file" onclick="switchMode('file')">
             แบบที่ 3: อัปโหลดไฟล์โค้ด
@@ -316,7 +316,7 @@
           <textarea id="textCodeInput" class="code-editor" spellcheck="false"></textarea>
         </div>
 
-        <!-- แบบที่ 2: ต่อบล็อกแยกตามบอร์ดพร้อมหมวดเมนูย่อยครบ -->
+        <!-- แบบที่ 2: ต่อบล็อกสไตล์ MicroBlock / KBIDE แยกตามบอร์ดพร้อมเมนูย่อยครบ -->
         <div id="panel-block" class="hidden">
           <div class="toolbar">
             <span class="board-tag" id="blockBoardLabel">ชุดบล็อก: IPST-WiFi</span>
@@ -369,7 +369,6 @@
   </main>
 
   <script>
-    // เพิ่มหรือแก้ไขรายการภารกิจได้ในอาร์เรย์ MISSIONS นี้โดยไม่ต้องแก้โครงสร้างหน้าเว็บ
     const MISSIONS = [
       {
         id: "line-follow-1lap",
@@ -385,11 +384,10 @@
       }
     ];
 
-    // โครงสร้างลักษณะการเขียนและคำแนะนำของแต่ละบอร์ด (ใช้กำหนดชุดบล็อกและโค้ดตั้งต้น)
     const BOARD_PROFILES = {
       "IPST-WiFi": {
         style: "ipst",
-        pinHint: "พอร์ตเซ็นเซอร์/มอเตอร์ของบอร์ด IPST-WiFi",
+        pinHint: "พอร์ตเซนเซอร์/มอเตอร์ของบอร์ด IPST-WiFi",
         defaultSpeed: 60,
         defaultThreshold: 500
       },
@@ -443,148 +441,160 @@
       }
     };
 
-    // ลงทะเบียนบล็อกเฉพาะทางของหุ่นยนต์และบอร์ด
-    Blockly.Blocks["robot_read_sensor"] = {
+    // สไตล์บล็อกอ้างอิงแนวทาง MicroBlock / KBIDE
+    Blockly.Blocks["kb_mb_forever"] = {
       init: function () {
-        this.appendDummyInput()
-          .appendField("อ่านค่าเซนเซอร์ตำแหน่ง")
-          .appendField(new Blockly.FieldTextInput("S1"), "PIN");
-        this.setOutput(true, "Number");
-        this.setColour(195);
-        this.setTooltip("อ่านค่าจากเซนเซอร์ตรวจจับเส้นตามพิน/ตำแหน่งที่ระบุ");
+        this.appendDummyInput().appendField("วนซ้ำตลอดเวลา (forever)");
+        this.appendStatementInput("DO").setCheck(null);
+        this.setPreviousStatement(true, null);
+        this.setNextStatement(true, null);
+        this.setColour("#0ea5e9");
       }
     };
 
-    Blockly.Blocks["robot_threshold_val"] = {
+    Blockly.Blocks["kb_mb_delay_ms"] = {
       init: function () {
         this.appendDummyInput()
-          .appendField("ค่าเกณฑ์เส้น (Threshold)")
+          .appendField("หน่วงเวลา")
+          .appendField(new Blockly.FieldNumber(100, 0, 60000), "MS")
+          .appendField("มิลลิวินาที");
+        this.setPreviousStatement(true, null);
+        this.setNextStatement(true, null);
+        this.setColour("#0ea5e9");
+      }
+    };
+
+    Blockly.Blocks["kb_mb_analog_read"] = {
+      init: function () {
+        this.appendDummyInput()
+          .appendField("อ่านค่าอนาล็อกพิน")
+          .appendField(new Blockly.FieldTextInput("A0"), "PIN");
+        this.setOutput(true, "Number");
+        this.setColour("#0284c7");
+      }
+    };
+
+    Blockly.Blocks["kb_mb_digital_read"] = {
+      init: function () {
+        this.appendDummyInput()
+          .appendField("อ่านค่าดิจิทัลพิน")
+          .appendField(new Blockly.FieldTextInput("D2"), "PIN");
+        this.setOutput(true, "Number");
+        this.setColour("#0284c7");
+      }
+    };
+
+    Blockly.Blocks["kb_mb_threshold"] = {
+      init: function () {
+        this.appendDummyInput()
+          .appendField("ค่าเกณฑ์เส้น")
           .appendField(new Blockly.FieldNumber(500), "VAL");
         this.setOutput(true, "Number");
-        this.setColour(195);
+        this.setColour("#0284c7");
       }
     };
 
-    Blockly.Blocks["robot_move"] = {
+    Blockly.Blocks["kb_mb_motor_drive"] = {
       init: function () {
         this.appendDummyInput()
-          .appendField("เคลื่อนที่")
+          .appendField("สั่งหุ่นยนต์")
           .appendField(new Blockly.FieldDropdown([
             ["เดินหน้า", "FORWARD"],
             ["ถอยหลัง", "BACKWARD"],
-            ["เลี้ยวซ้าย", "TURN_LEFT"],
-            ["เลี้ยวขวา", "TURN_RIGHT"],
+            ["เลี้ยวซ้าย", "LEFT"],
+            ["เลี้ยวขวา", "RIGHT"],
             ["หยุด", "STOP"]
+          ]), "ACTION")
+          .appendField("ความเร็ว")
+          .appendField(new Blockly.FieldNumber(60, 0, 255), "SPEED");
+        this.setPreviousStatement(true, null);
+        this.setNextStatement(true, null);
+        this.setColour("#10b981");
+      }
+    };
+
+    Blockly.Blocks["kb_mb_motor_single"] = {
+      init: function () {
+        this.appendDummyInput()
+          .appendField("มอเตอร์")
+          .appendField(new Blockly.FieldDropdown([
+            ["ซ้าย (M1/L)", "LEFT_MOTOR"],
+            ["ขวา (M2/R)", "RIGHT_MOTOR"]
+          ]), "MOTOR")
+          .appendField("ทิศทาง")
+          .appendField(new Blockly.FieldDropdown([
+            ["ไปข้างหน้า", "FWD"],
+            ["ถอยหลัง", "REV"]
           ]), "DIR")
           .appendField("ความเร็ว")
           .appendField(new Blockly.FieldNumber(60, 0, 255), "SPEED");
         this.setPreviousStatement(true, null);
         this.setNextStatement(true, null);
-        this.setColour(120);
+        this.setColour("#10b981");
       }
     };
 
-    Blockly.Blocks["robot_delay_ms"] = {
+    Blockly.Blocks["kb_mb_board_config"] = {
       init: function () {
         this.appendDummyInput()
-          .appendField("หน่วงเวลา (มิลลิวินาที)")
-          .appendField(new Blockly.FieldNumber(100, 0, 60000), "MS");
+          .appendField("ตั้งค่าบอร์ด/พิน")
+          .appendField(new Blockly.FieldTextInput("กำหนดพินตามบอร์ด"), "CFG");
         this.setPreviousStatement(true, null);
         this.setNextStatement(true, null);
-        this.setColour(120);
+        this.setColour("#8b5cf6");
       }
     };
 
-    Blockly.Blocks["robot_loop_forever"] = {
-      init: function () {
-        this.appendDummyInput().appendField("ทำซ้ำตลอดเวลา (Loop)");
-        this.appendStatementInput("DO").setCheck(null).appendField("คำสั่ง");
-        this.setPreviousStatement(true, null);
-        this.setNextStatement(true, null);
-        this.setColour(65);
-      }
-    };
-
-    Blockly.Blocks["robot_board_note"] = {
-      init: function () {
-        this.appendDummyInput()
-          .appendField("หมายเหตุบอร์ด/พิน")
-          .appendField(new Blockly.FieldTextInput("ระบุพินหรือการจูนของบอร์ด"), "NOTE");
-        this.setPreviousStatement(true, null);
-        this.setNextStatement(true, null);
-        this.setColour(290);
-      }
-    };
-
-    // สร้าง Toolbox ของ Blockly ให้ต่างกันตามลักษณะการเขียนของแต่ละบอร์ด โดยมีหมวดเมนูย่อยครบถ้วน
     function buildToolboxXml(boardName) {
       const profile = BOARD_PROFILES[boardName] || BOARD_PROFILES["IPST-WiFi"];
-      const boardLabel = boardName;
+      const defaultPin = profile.style === "kidbright" ? "32" : "A0";
 
-      const boardSpecificCategory = `
-        <category name="บอร์ด ${boardLabel}" colour="#7c3aed">
-          <block type="robot_board_note">
-            <field name="NOTE">${profile.pinHint}</field>
-          </block>
-        </category>
+      return `
+        <xml>
+          <category name="บอร์ดและพิน (${boardName})" colour="#8b5cf6">
+            <block type="kb_mb_board_config">
+              <field name="CFG">${profile.pinHint}</field>
+            </block>
+            <block type="kb_mb_analog_read">
+              <field name="PIN">${defaultPin}</field>
+            </block>
+            <block type="kb_mb_digital_read"></block>
+          </category>
+          <category name="เซนเซอร์เส้น" colour="#0284c7">
+            <block type="kb_mb_analog_read">
+              <field name="PIN">${defaultPin}</field>
+            </block>
+            <block type="kb_mb_threshold">
+              <field name="VAL">${profile.defaultThreshold}</field>
+            </block>
+          </category>
+          <category name="มอเตอร์และการเคลื่อนที่" colour="#10b981">
+            <block type="kb_mb_motor_drive">
+              <field name="SPEED">${profile.defaultSpeed}</field>
+            </block>
+            <block type="kb_mb_motor_single">
+              <field name="SPEED">${profile.defaultSpeed}</field>
+            </block>
+          </category>
+          <category name="ควบคุมและเงื่อนไข" colour="#0ea5e9">
+            <block type="kb_mb_forever"></block>
+            <block type="kb_mb_delay_ms"></block>
+            <block type="controls_if"></block>
+            <block type="controls_ifelse"></block>
+            <block type="logic_compare"></block>
+            <block type="logic_operation"></block>
+            <block type="controls_repeat_ext">
+              <value name="TIMES">
+                <shadow type="math_number"><field name="NUM">5</field></shadow>
+              </value>
+            </block>
+          </category>
+          <category name="ตัวแปรและคณิตศาสตร์" colour="#ec4899" custom="VARIABLE">
+            <block type="math_number"><field name="NUM">0</field></block>
+            <block type="math_arithmetic"></block>
+          </category>
+        </xml>
       `;
-
-      const sensorCategory = `
-        <category name="เซนเซอร์และภารกิจ" colour="#0284c7">
-          <block type="robot_read_sensor"></block>
-          <block type="robot_threshold_val">
-            <field name="VAL">${profile.defaultThreshold}</field>
-          </block>
-        </category>
-      `;
-
-      const motionCategory = `
-        <category name="มอเตอร์และการเคลื่อนที่" colour="#16a34a">
-          <block type="robot_move">
-            <field name="SPEED">${profile.defaultSpeed}</field>
-          </block>
-          <block type="robot_delay_ms"></block>
-        </category>
-      `;
-
-      const loopCategory = `
-        <category name="การวนซ้ำและหน่วงเวลา" colour="#ca8a04">
-          <block type="robot_loop_forever"></block>
-          <block type="controls_repeat_ext">
-            <value name="TIMES">
-              <shadow type="math_number"><field name="NUM">5</field></shadow>
-            </value>
-          </block>
-          <block type="robot_delay_ms"></block>
-        </category>
-      `;
-
-      const logicCategory = `
-        <category name="ตรรกะและเงื่อนไข" colour="#2563eb">
-          <block type="controls_if"></block>
-          <block type="controls_ifelse"></block>
-          <block type="logic_compare"></block>
-          <block type="logic_operation"></block>
-          <block type="logic_negate"></block>
-          <block type="logic_boolean"></block>
-        </category>
-      `;
-
-      const mathVarCategory = `
-        <category name="ตัวเลขและตัวแปร" colour="#db2777" custom="VARIABLE">
-          <block type="math_number"><field name="NUM">0</field></block>
-          <block type="math_arithmetic"></block>
-        </category>
-      `;
-
-      // จัดลำดับเมนูย่อยให้เหมาะกับลักษณะบอร์ด
-      if (profile.style === "beam") {
-        return `<xml>${boardSpecificCategory}${motionCategory}${loopCategory}${mathVarCategory}</xml>`;
-      }
-      if (profile.style === "kidbright" || profile.style === "microbit") {
-        return `<xml>${boardSpecificCategory}${sensorCategory}${motionCategory}${logicCategory}${loopCategory}${mathVarCategory}</xml>`;
-      }
-      return `<xml>${boardSpecificCategory}${sensorCategory}${motionCategory}${logicCategory}${loopCategory}${mathVarCategory}</xml>`;
     }
 
     let currentMode = "text";
@@ -680,18 +690,21 @@ void loop() {
       if (!block) return "";
       let line = "";
       switch (block.type) {
-        case "robot_board_note":
-          line = `// [${block.getFieldValue("NOTE")}]`;
+        case "kb_mb_board_config":
+          line = `// [${block.getFieldValue("CFG")}]`;
           break;
-        case "robot_move":
-          line = `move("${block.getFieldValue("DIR")}", ${block.getFieldValue("SPEED")});`;
+        case "kb_mb_motor_drive":
+          line = `robotDrive("${block.getFieldValue("ACTION")}", ${block.getFieldValue("SPEED")});`;
           break;
-        case "robot_delay_ms":
-          line = `delay(${block.getFieldValue("MS")});`;
+        case "kb_mb_motor_single":
+          line = `setMotor("${block.getFieldValue("MOTOR")}", "${block.getFieldValue("DIR")}", ${block.getFieldValue("SPEED")});`;
           break;
-        case "robot_loop_forever": {
+        case "kb_mb_delay_ms":
+          line = `delayMs(${block.getFieldValue("MS")});`;
+          break;
+        case "kb_mb_forever": {
           const inner = blockToPseudoCode(block.getInputTargetBlock("DO"));
-          line = `while (true) {\n${indentText(inner, 2)}\n}`;
+          line = `forever(() => {\n${indentText(inner, 2)}\n});`;
           break;
         }
         case "controls_if":
@@ -715,16 +728,14 @@ void loop() {
 
     function exprToText(block) {
       if (!block) return "";
-      if (block.type === "robot_read_sensor") return `readSensor("${block.getFieldValue("PIN")}")`;
-      if (block.type === "robot_threshold_val") return `${block.getFieldValue("VAL")}`;
+      if (block.type === "kb_mb_analog_read") return `analogReadPin("${block.getFieldValue("PIN")}")`;
+      if (block.type === "kb_mb_digital_read") return `digitalReadPin("${block.getFieldValue("PIN")}")`;
+      if (block.type === "kb_mb_threshold") return `${block.getFieldValue("VAL")}`;
       if (block.type === "logic_compare") {
         const a = exprToText(block.getInputTargetBlock("A")) || "a";
         const b = exprToText(block.getInputTargetBlock("B")) || "b";
         const opMap = { EQ: "==", NEQ: "!=", LT: "<", LTE: "<=", GT: ">", GTE: ">=" };
         return `(${a} ${opMap[block.getFieldValue("OP")] || "=="} ${b})`;
-      }
-      if (block.type === "logic_boolean") {
-        return block.getFieldValue("BOOL") === "TRUE" ? "true" : "false";
       }
       return block.type;
     }
@@ -780,7 +791,7 @@ ${xmlText}
 
       const modeLabel = {
         text: "แบบที่ 1: เขียนโค้ดตัวอักษรในเว็บ",
-        block: "แบบที่ 2: ต่อบล็อกในเว็บ (แยกตามบอร์ด)",
+        block: "แบบที่ 2: ต่อบล็อกในเว็บ (MicroBlock / KBIDE)",
         file: "แบบที่ 3: อัปโหลดไฟล์โค้ด"
       }[currentMode];
 
