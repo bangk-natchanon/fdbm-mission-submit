@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Code & Mission Submission | F-D-B-M Model</title>
+  <script src="https://unpkg.com/blockly/blockly.min.js"></script>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --card: #ffffff;
+      --primary: #0f3d68;
+      --accent: #0284c7;
+      --accent-soft: #e0f2fe;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #cbd5e1;
+      --code-bg: #0f172a;
+      --code-text: #e2e8f0;
+      --success-bg: #dcfce7;
+      --success-text: #166534;
+      --warn-bg: #fef3c7;
+      --warn-text: #92400e;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      color: #fff;
+      padding: 24px 20px;
+    }
+
+    .container {
+      max-width: 1020px;
+      margin: 0 auto;
+      padding: 20px 16px 40px;
+    }
+
+    header h1 {
+      margin: 0 0 6px;
+      font-size: 1.55rem;
+    }
+
+    header p {
+      margin: 0;
+      opacity: 0.92;
+      font-size: 0.95rem;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 18px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+
+    .card h2 {
+      margin: 0 0 14px;
+      font-size: 1.15rem;
+      color: var(--primary);
+      border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 8px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 14px;
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 6px;
+      font-size: 0.92rem;
+    }
+
+    input[type="text"],
+    input[type="url"],
+    input[type="file"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-family: inherit;
+      background: #fff;
+    }
+
+    .mode-tabs {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .mode-btn {
+      padding: 12px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: #f8fafc;
+      color: var(--text);
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.92rem;
+      text-align: center;
+      transition: all 0.15s ease;
+    }
+
+    .mode-btn.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--primary);
+    }
+
+    .code-editor {
+      width: 100%;
+      min-height: 240px;
+      background: var(--code-bg);
+      color: var(--code-text);
+      font-family: Consolas, Monaco, "Courier New", monospace;
+      font-size: 0.9rem;
+      padding: 14px;
+      border-radius: 10px;
+      border: 1px solid #1e293b;
+      resize: vertical;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .btn-secondary {
+      background: #e2e8f0;
+      color: var(--text);
+      border: none;
+      padding: 7px 12px;
+      border-radius: 7px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-secondary:hover { background: #cbd5e1; }
+
+    #blocklyDiv {
+      height: 340px;
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-bottom: 12px;
+    }
+
+    .generated-preview {
+      background: var(--code-bg);
+      color: var(--code-text);
+      font-family: Consolas, Monaco, "Courier New", monospace;
+      font-size: 0.85rem;
+      padding: 12px;
+      border-radius: 8px;
+      white-space: pre-wrap;
+      max-height: 160px;
+      overflow-y: auto;
+    }
+
+    .clip-box {
+      background: #f0f9ff;
+      border: 1.5px solid #7dd3fc;
+      border-radius: 12px;
+      padding: 16px;
+    }
+
+    .badge-req {
+      display: inline-block;
+      background: var(--warn-bg);
+      color: var(--warn-text);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-left: 6px;
+    }
+
+    .submit-btn {
+      width: 100%;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 14px;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .submit-btn:hover { background: #0a2c4c; }
+
+    .summary-box {
+      margin-top: 16px;
+      padding: 16px;
+      border-radius: 10px;
+      background: var(--success-bg);
+      color: var(--success-text);
+      display: none;
+    }
+
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container">
+      <h1>Code & Mission Submission</h1>
+      <p>ขั้นที่ 4: Mission & Mastery — ส่งโค้ดได้ 3 รูปแบบ และแนบคลิปวิ่งจบ 1 รอบสนามในทุกการส่ง</p>
+    </div>
+  </header>
+
+  <main class="container">
+    <form id="missionForm">
+      <!-- 1. ข้อมูลผู้ส่งและบอร์ด -->
+      <section class="card">
+        <h2>1. ข้อมูลผู้เรียนและบอร์ดที่ใช้งาน</h2>
+        <div class="grid-2">
+          <div class="form-group">
+            <label for="studentName">ชื่อ - นามสกุล / เลขที่</label>
+            <input type="text" id="studentName" placeholder="เช่น ด.ช.สมชาย ใจดี เลขที่ 5" required />
+          </div>
+          <div class="form-group">
+            <label for="classGroup">ห้องเรียน / ทีม</label>
+            <input type="text" id="classGroup" placeholder="เช่น ม.2/1 หรือ ทีมสายฟ้า" required />
+          </div>
+          <div class="form-group">
+            <label for="boardSelect">บอร์ดควบคุมที่เลือกใช้</label>
+            <select id="boardSelect" onchange="loadStarterForBoard()">
+              <option value="IPST-WiFi">IPST-WiFi (บอร์ดหลัก)</option>
+              <option value="POP-32">POP-32</option>
+              <option value="POP-7">POP-7</option>
+              <option value="KidBright32iP">KidBright32iP</option>
+              <option value="AX-WiFi">AX-WiFi</option>
+              <option value="Micro:bit">Micro:bit</option>
+              <option value="Arduino Nano">Arduino Nano</option>
+              <option value="BEAM">BEAM</option>
+              <option value="Sypher Core (POP-X2)">Sypher Core (พัฒนาจาก POP-X2)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="missionRound">ภารกิจ / รอบที่ส่ง</label>
+            <select id="missionRound">
+              <option value="ภารกิจเดินตามเส้น (ผ่าน 1 รอบสนาม)">ภารกิจเดินตามเส้น (ผ่าน 1 รอบสนาม)</option>
+              <option value="ปรับจูนโค้ด/เซนเซอร์เพิ่มเติม">ปรับจูนโค้ด/เซนเซอร์เพิ่มเติม</option>
+            </select>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. เลือกรูปแบบการส่งโค้ด 3 แบบ -->
+      <section class="card">
+        <h2>2. เลือกรูปแบบการเขียนและส่งโค้ด (3 รูปแบบ)</h2>
+        <div class="mode-tabs">
+          <button type="button" class="mode-btn active" id="tab-text" onclick="switchMode('text')">
+            แบบที่ 1: เขียนโค้ดตัวอักษรในเว็บ
+          </button>
+          <button type="button" class="mode-btn" id="tab-block" onclick="switchMode('block')">
+            แบบที่ 2: ต่อบล็อกในเว็บ (Blockly)
+          </button>
+          <button type="button" class="mode-btn" id="tab-file" onclick="switchMode('file')">
+            แบบที่ 3: อัปโหลดไฟล์โค้ด
+          </button>
+        </div>
+
+        <!-- แบบที่ 1: เขียนโค้ดตัวอักษร -->
+        <div id="panel-text">
+          <div class="toolbar">
+            <button type="button" class="btn-secondary" onclick="loadStarterForBoard()">โหลดโค้ดตั้งต้นตามบอร์ด</button>
+            <button type="button" class="btn-secondary" onclick="downloadTextCode()">ดาวน์โหลดไฟล์โค้ด (.ino)</button>
+          </div>
+          <textarea id="textCodeInput" class="code-editor" spellcheck="false"></textarea>
+        </div>
+
+        <!-- แบบที่ 2: ต่อบล็อก -->
+        <div id="panel-block" class="hidden">
+          <div class="toolbar">
+            <button type="button" class="btn-secondary" onclick="generateFromBlocks()">อัปเดตโค้ดจากบล็อก</button>
+            <button type="button" class="btn-secondary" onclick="clearBlocks()">ล้างบล็อกทั้งหมด</button>
+          </div>
+          <div id="blocklyDiv"></div>
+          <label>ตัวอย่างโค้ดที่ได้จากการต่อบล็อก (ส่งพร้อมโครงสร้างบล็อก)</label>
+          <div id="blockGeneratedCode" class="generated-preview">// ต่อบล็อกด้านบน แล้วกด "อัปเดตโค้ดจากบล็อก"</div>
+        </div>
+
+        <!-- แบบที่ 3: อัปโหลดไฟล์โค้ด -->
+        <div id="panel-file" class="hidden">
+          <div class="form-group">
+            <label for="codeFileInput">เลือกไฟล์โค้ดจากเครื่อง (.ino, .py, .cpp, .txt, .xml, .json)</label>
+            <input type="file" id="codeFileInput" accept=".ino,.py,.cpp,.c,.h,.txt,.xml,.json,.hex" />
+          </div>
+        </div>
+
+        <div class="form-group" style="margin-top:14px;">
+          <label for="tuningNote">บันทึกการปรับจูน / แก้ไขจุดบกพร่อง (สั้นๆ)</label>
+          <input type="text" id="tuningNote" placeholder="เช่น ปรับค่า Threshold เซนเซอร์และลดความเร็วโค้งเพื่อไม่ให้หลุดเส้น" />
+        </div>
+      </section>
+
+      <!-- 3. ส่วนแนบคลิปวิดีโอ (มีในทุกแบบการส่ง) -->
+      <section class="card">
+        <h2>3. หลักฐานการวิ่งจบ 1 รอบสนาม <span class="badge-req">จำเป็นในทุกแบบ</span></h2>
+        <div class="clip-box">
+          <div class="grid-2">
+            <div class="form-group">
+              <label for="clipUrl">ลิงก์คลิปวิดีโอ (Google Drive / YouTube)</label>
+              <input type="url" id="clipUrl" placeholder="https://drive.google.com/... หรือ https://youtu.be/..." />
+            </div>
+            <div class="form-group">
+              <label for="clipFile">หรืออัปโหลดไฟล์คลิปวิดีโอ (.mp4, .mov, .webm)</label>
+              <input type="file" id="clipFile" accept="video/*" />
+            </div>
+          </div>
+          <small style="color: var(--muted);">
+            * ต้องแนบลิงก์คลิปหรือไฟล์คลิปการวิ่งตามเส้นจบครบ 1 รอบสนามในทุกแบบการส่งโค้ด (ทั้งแบบเขียนตัวอักษร ต่อบล็อก และอัปโหลดไฟล์)
+          </small>
+        </div>
+      </section>
+
+      <button type="submit" class="submit-btn">ยืนยันและเตรียมส่งงานเข้า Google Classroom</button>
+    </form>
+
+    <div id="submitSummary" class="summary-box"></div>
+  </main>
+
+  <xml xmlns="https://developers.google.com/blockly/xml" id="toolbox" style="display: none">
+    <category name="ตรรกะและเงื่อนไข" colour="#5b80a5">
+      <block type="controls_if"></block>
+      <block type="logic_compare"></block>
+      <block type="logic_operation"></block>
+    </category>
+    <category name="การวนซ้ำและหน่วงเวลา" colour="#5ba55b">
+      <block type="controls_repeat_ext">
+        <value name="TIMES">
+          <shadow type="math_number">
+            <field name="NUM">10</field>
+          </shadow>
+        </value>
+      </block>
+      <block type="math_number">
+        <field name="NUM">500</field>
+      </block>
+    </category>
+    <category name="ข้อความ/คำสั่งหุ่นยนต์" colour="#a55b80">
+      <block type="text"></block>
+      <block type="text_print"></block>
+    </category>
+  </xml>
+
+  <script>
+    const STARTER_BY_BOARD = {
+      "IPST-WiFi": `// โค้ดตั้งต้นภารกิจเดินตามเส้น - บอร์ด IPST-WiFi\nvoid setup() {\n  Serial.begin(115200);\n  // ตั้งค่าพอร์ตเซนเซอร์ตรวจจับเส้นและมอเตอร์\n}\n\nvoid loop() {\n  // อ่านค่าเซนเซอร์ -> ตัดสินใจเดินหน้า/เลี้ยวซ้าย/เลี้ยวขวา\n}`,
+      "POP-32": `// โค้ดตั้งต้นภารกิจเดินตามเส้น - บอร์ด POP-32\nvoid setup() {\n  Serial.begin(115200);\n}\n\nvoid loop() {\n}`,
+      "POP-7": `// โค้ดตั้งต้นภารกิจเดินตามเส้น - บอร์ด POP-7\nvoid setup() {}\nvoid loop() {}\n`,
+      "KidBright32iP": `// โค้ดตั้งต้นภารกิจเดินตามเส้น - KidBright32iP\nvoid setup() {\n  Serial.begin(115200);\n}\n\nvoid loop() {\n}`,
+      "AX-WiFi": `// โค้ดตั้งต้นภารกิจเดินตามเส้น - AX-WiFi\nvoid setup() {\n  Serial.begin(115200);\n}\n\nvoid loop() {\n}`,
+      "Micro:bit": `# โค้ดตั้งต้นภารกิจเดินตามเส้น - Micro:bit\nwhile True:\n    pass\n`,
+      "Arduino Nano": `// โค้ดตั้งต้นภารกิจเดินตามเส้น - Arduino Nano\nvoid setup() {\n  Serial.begin(9600);\n}\n\nvoid loop() {\n}`,
+      "BEAM": `// บันทึกการปรับแต่งวงจรและกลไก - ชุด BEAM\n// ระบุจุดปรับแต่งความเร็ว/เซนเซอร์บนสนามจริง\n`,
+      "Sypher Core (POP-X2)": `// โค้ดทดลองภารกิจเดินตามเส้น - Sypher Core (พัฒนาจาก POP-X2)\nvoid setup() {\n  Serial.begin(115200);\n}\n\nvoid loop() {\n}`
+    };
+
+    let currentMode = "text";
+    let workspace = null;
+
+    function initBlockly() {
+      if (workspace) return;
+      workspace = Blockly.inject("blocklyDiv", {
+        toolbox: document.getElementById("toolbox"),
+        scrollbars: true
+      });
+      workspace.addChangeListener(generateFromBlocks);
+    }
+
+    function switchMode(mode) {
+      currentMode = mode;
+      ["text", "block", "file"].forEach(m => {
+        document.getElementById("tab-" + m).classList.toggle("active", m === mode);
+        document.getElementById("panel-" + m).classList.toggle("hidden", m !== mode);
+      });
+      if (mode === "block") {
+        initBlockly();
+        setTimeout(() => Blockly.svgResize(workspace), 50);
+      }
+    }
+
+    function loadStarterForBoard() {
+      const board = document.getElementById("boardSelect").value;
+      document.getElementById("textCodeInput").value = STARTER_BY_BOARD[board] || "";
+    }
+
+    function downloadTextCode() {
+      const board = document.getElementById("boardSelect").value.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+      const content = document.getElementById("textCodeInput").value;
+      const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `mission-${board}.ino`;
+      a.click();
+    }
+
+    function generateFromBlocks() {
+      if (!workspace) return;
+      const xml = Blockly.Xml.workspaceToDom(workspace);
+      const xmlText = Blockly.Xml.domToText(xml);
+      const board = document.getElementById("boardSelect").value;
+      const preview = `// บอร์ด: ${board}\n// โครงสร้างบล็อกที่สร้าง (Block XML):\n${xmlText}`;
+      document.getElementById("blockGeneratedCode").textContent = preview;
+    }
+
+    function clearBlocks() {
+      if (workspace) {
+        workspace.clear();
+      }
+    }
+
+    document.getElementById("missionForm").addEventListener("submit", function (e) {
+      e.preventDefault();
+
+      const clipUrl = document.getElementById("clipUrl").value.trim();
+      const clipFile = document.getElementById("clipFile").files[0];
+
+      if (!clipUrl && !clipFile) {
+        alert("กรุณาแนบลิงก์คลิปวิดีโอหรืออัปโหลดไฟล์คลิปการวิ่งจบ 1 รอบสนามก่อนส่งงานครับ (จำเป็นในทุกแบบการส่ง)");
+        return;
+      }
+
+      if (currentMode === "file") {
+        const codeFile = document.getElementById("codeFileInput").files[0];
+        if (!codeFile) {
+          alert("กรุณาเลือกไฟล์โค้ดก่อนครับ");
+          return;
+        }
+      }
+
+      const modeLabel = {
+        text: "เขียนโค้ดตัวอักษรในเว็บ",
+        block: "ต่อบล็อกในเว็บ (Blockly)",
+        file: "อัปโหลดไฟล์โค้ด"
+      }[currentMode];
+
+      const clipInfo = clipUrl ? `ลิงก์คลิป: ${clipUrl}` : `ไฟล์คลิป: ${clipFile.name}`;
+      const summary = document.getElementById("submitSummary");
+      summary.style.display = "block";
+      summary.innerHTML = `
+        <strong>ตรวจสอบข้อมูลครบถ้วนพร้อมส่ง!</strong><br>
+        ผู้ส่ง: ${document.getElementById("studentName").value} (${document.getElementById("classGroup").value})<br>
+        บอร์ด: ${document.getElementById("boardSelect").value} | รูปแบบการส่งโค้ด: <strong>${modeLabel}</strong><br>
+        หลักฐานคลิป: <strong>${clipInfo}</strong><br>
+        <small>ขั้นถัดไป: เชื่อมต่อปลายทางไปยัง Google Apps Script / Google Classroom เพื่อบันทึกและตรวจให้คะแนนอัตโนมัติ</small>
+      `;
+    });
+
+    loadStarterForBoard();
+  </script>
+</body>
+</html>
