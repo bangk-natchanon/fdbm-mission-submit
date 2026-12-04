@@ -373,6 +373,7 @@
       font-family: Consolas, Monaco, "Courier New", monospace;
       font-size: 0.82rem;
       margin: 10px 0;
+      white-space: pre-line;
     }
 
     .serial-footer {
@@ -450,14 +451,14 @@
             <div style="font-size:0.82rem; color:var(--muted);" id="quickPortHint">พอร์ต: ยังไม่ได้เชื่อมต่อ</div>
           </div>
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <button type="button" class="btn-connect" onclick="connectWebSerial()">เชื่อมต่อบอร์ด</button>
-            <button type="button" class="btn-upload" onclick="uploadCurrentCode()">อัปโหลดทันที</button>
+            <button type="button" class="btn-connect" id="btnQuickConnect">เชื่อมต่อบอร์ด</button>
+            <button type="button" class="btn-upload" id="btnQuickUpload">อัปโหลดทันที</button>
           </div>
         </div>
 
         <div style="display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
-          <input type="text" id="boardSearch" placeholder="ค้นหาบอร์ด..." oninput="filterBoardTiles()" style="max-width:220px; padding:6px 10px;" />
-          <select id="boardSelect" onchange="onBoardOrMissionChange()" style="max-width:280px; padding:6px 10px;">
+          <input type="text" id="boardSearch" placeholder="ค้นหาบอร์ด..." style="max-width:220px; padding:6px 10px;" />
+          <select id="boardSelect" style="max-width:280px; padding:6px 10px;">
             <option value="IPST-WiFi">IPST-WiFi (บอร์ดหลัก)</option>
             <option value="POP-32">POP-32</option>
             <option value="POP-7">POP-7</option>
@@ -476,8 +477,8 @@
           <div class="sim-top">
             <strong id="simBoardHeading">Board Simulator : IPST-WiFi</strong>
             <div style="display:flex; gap:8px; flex-wrap:wrap;">
-              <button type="button" class="btn-connect" onclick="runBoardSimulation()">รันจำลองตามโค้ด</button>
-              <button type="button" class="btn-secondary" onclick="toggleSimLed()">สลับไฟ LED/เอาต์พุต</button>
+              <button type="button" class="btn-connect" id="btnRunSim">รันจำลองตามโค้ด</button>
+              <button type="button" class="btn-secondary" id="btnToggleLed">สลับไฟ LED/เอาต์พุต</button>
             </div>
           </div>
           <div class="sim-stage">
@@ -496,7 +497,7 @@
         <div class="grid-3" style="margin-top:14px;">
           <div class="form-group">
             <label for="comPortSelect">Select COM port</label>
-            <select id="comPortSelect" onchange="updateStatusBar()">
+            <select id="comPortSelect">
               <option value="COM3">COM3</option>
               <option value="COM4">COM4</option>
               <option value="COM5">COM5</option>
@@ -505,7 +506,7 @@
           </div>
           <div class="form-group">
             <label for="baudSelect">Serial upload baudrate</label>
-            <select id="baudSelect" onchange="updateStatusBar()">
+            <select id="baudSelect">
               <option value="115200">115200</option>
               <option value="9600">9600</option>
               <option value="57600">57600</option>
@@ -513,7 +514,7 @@
           </div>
           <div class="form-group">
             <label for="missionSelect">เลือกภารกิจ</label>
-            <select id="missionSelect" onchange="onBoardOrMissionChange()"></select>
+            <select id="missionSelect"></select>
           </div>
         </div>
 
@@ -534,23 +535,23 @@
       <section class="card">
         <h2>2. เขียนหรือส่งโค้ด (3 รูปแบบ) และดูผล Serial</h2>
         <div class="mode-tabs">
-          <button type="button" class="mode-btn active" id="tab-text" onclick="switchMode('text')">
+          <button type="button" class="mode-btn active" id="tab-text">
             แบบที่ 1: เขียนโค้ดตัวอักษรในเว็บ
           </button>
-          <button type="button" class="mode-btn" id="tab-block" onclick="switchMode('block')">
+          <button type="button" class="mode-btn" id="tab-block">
             แบบที่ 2: ต่อบล็อกในเว็บ (KBIDE + microBlock)
           </button>
-          <button type="button" class="mode-btn" id="tab-file" onclick="switchMode('file')">
+          <button type="button" class="mode-btn" id="tab-file">
             แบบที่ 3: อัปโหลดไฟล์โค้ด
           </button>
         </div>
 
         <div id="panel-text">
           <div class="toolbar">
-            <button type="button" class="btn-secondary" onclick="loadStarterForSelection()">โหลดโค้ดตั้งต้น</button>
-            <button type="button" class="btn-secondary" onclick="downloadTextCode()">ดาวน์โหลดไฟล์โค้ด (.ino)</button>
-            <button type="button" class="btn-connect" onclick="connectWebSerial()">เชื่อมต่อพอร์ต</button>
-            <button type="button" class="btn-upload" onclick="uploadCurrentCode()">อัปโหลดโค้ด</button>
+            <button type="button" class="btn-secondary" id="btnLoadStarter">โหลดโค้ดตั้งต้น</button>
+            <button type="button" class="btn-secondary" id="btnDownloadCode">ดาวน์โหลดไฟล์โค้ด (.ino)</button>
+            <button type="button" class="btn-connect" id="btnTextConnect">เชื่อมต่อพอร์ต</button>
+            <button type="button" class="btn-upload" id="btnTextUpload">อัปโหลดโค้ด</button>
           </div>
           <textarea id="textCodeInput" class="code-editor" spellcheck="false"></textarea>
         </div>
@@ -558,13 +559,13 @@
         <div id="panel-block" class="hidden">
           <div class="toolbar">
             <span class="board-tag" id="blockBoardLabel">ชุดบล็อก: IPST-WiFi</span>
-            <button type="button" class="btn-secondary" onclick="generateFromBlocks()">อัปเดตโค้ดจากบล็อก</button>
-            <button type="button" class="btn-secondary" onclick="clearBlocks()">ล้างบล็อกทั้งหมด</button>
-            <button type="button" class="btn-connect" onclick="connectWebSerial()">เชื่อมต่อพอร์ต</button>
-            <button type="button" class="btn-upload" onclick="uploadCurrentCode()">อัปโหลดโค้ด</button>
+            <button type="button" class="btn-secondary" id="btnGenBlocks">อัปเดตโค้ดจากบล็อก</button>
+            <button type="button" class="btn-secondary" id="btnClearBlocks">ล้างบล็อกทั้งหมด</button>
+            <button type="button" class="btn-connect" id="btnBlockConnect">เชื่อมต่อพอร์ต</button>
+            <button type="button" class="btn-upload" id="btnBlockUpload">อัปโหลดโค้ด</button>
           </div>
           <div id="blocklyDiv"></div>
-          <label>โค้ดที่ได้จากการต่อบล็อก (อัปเดตอัตโนมัติ)</label>
+          <label>โค้ดที่ได้จากการต่อบล็อก (อัปเดตอัตโนมัติเมื่อหยุดขยับ)</label>
           <div id="blockGeneratedCode" class="generated-preview">// เลือกบอร์ดและต่อบล็อกด้านบนเพื่อสร้างโค้ด</div>
         </div>
 
@@ -589,8 +590,8 @@
                 <option value="CR">CR</option>
                 <option value="RAW">RAW</option>
               </select>
-              <button type="button" class="btn-connect" onclick="sendSerialMessage()">SEND</button>
-              <button type="button" class="btn-secondary" onclick="clearSerialLog()">ล้างข้อความ</button>
+              <button type="button" class="btn-connect" id="btnSendSerial">SEND</button>
+              <button type="button" class="btn-secondary" id="btnClearSerial">ล้างข้อความ</button>
             </div>
             <div class="serial-log" id="serialLogBox">[พร้อมรับ-ส่งข้อความกับบอร์ดและดูสถานะการอัปโหลด]</div>
           </div>
@@ -731,554 +732,385 @@
       }
     };
 
-    Blockly.Blocks["kb_gpio_preset_adc"] = {
-      init: function () {
-        this.appendDummyInput()
-          .appendField(new Blockly.FieldDropdown([
-            ["ADC4 (PIN32)", "ADC4_PIN32"],
-            ["ADC1 (PIN36)", "ADC1_PIN36"],
-            ["ADC2 (PIN39)", "ADC2_PIN39"]
-          ]), "ADC");
-        this.setOutput(true, "Number");
-        this.setColour("#5b6abf");
-      }
-    };
+    function registerCustomBlocks() {
+      if (Blockly.Blocks["kb_gpio_preset_adc"]) return;
 
-    Blockly.Blocks["kb_gpio_preset_led"] = {
-      init: function () {
-        this.appendDummyInput()
-          .appendField(new Blockly.FieldDropdown([
-            ["LED (IO18)", "LED_IO18"],
-            ["LED (IO19)", "LED_IO19"]
-          ]), "LED");
-        this.setOutput(true, "Number");
-        this.setColour("#5b6abf");
-      }
-    };
-
-    Blockly.Blocks["kb_gpio_set_pin"] = {
-      init: function () {
-        this.appendDummyInput()
-          .appendField("set pin")
-          .appendField(new Blockly.FieldNumber(25), "PIN")
-          .appendField("as")
-          .appendField(new Blockly.FieldDropdown([
-            ["OUTPUT", "OUTPUT"],
-            ["INPUT", "INPUT"],
-            ["INPUT_PULLUP", "INPUT_PULLUP"]
-          ]), "MODE");
-        this.setPreviousStatement(true, null);
-        this.setNextStatement(true, null);
-        this.setColour("#a68a2d");
-      }
-    };
-
-    Blockly.Blocks["kb_gpio_digital_read"] = {
-      init: function () {
-        this.appendDummyInput()
-          .appendField("digital read pin")
-          .appendField(new Blockly.FieldNumber(32), "PIN");
-        this.setOutput(true, "Number");
-        this.setColour("#a68a2d");
-      }
-    };
-
-    Blockly.Blocks["kb_gpio_digital_write"] = {
-      init: function () {
-        this.appendDummyInput()
-          .appendField("digital write pin")
-          .appendField(new Blockly.FieldNumber(33), "PIN")
-          .appendField("value")
-          .appendField(new Blockly.FieldNumber(1, 0, 1), "VAL");
-        this.setPreviousStatement(true, null);
-        this.setNextStatement(true, null);
-        this.setColour("#a68a2d");
-      }
-    };
-
-    Blockly.Blocks["kb_gpio_analog_read"] = {
-      init: function () {
-        this.appendDummyInput()
-          .appendField("read analog input pin")
-          .appendField(new Blockly.FieldNumber(36), "PIN");
-        this.setOutput(true, "Number");
-        this.setColour("#a68a2d");
-      }
-    };
-
-    Blockly.Blocks["kb_gpio_pwm_write"] = {
-      init: function () {
-        this.appendDummyInput()
-          .appendField("PWM write pin")
-          .appendField(new Blockly.FieldNumber(25), "PIN")
-          .appendField("value")
-          .appendField(new Blockly.FieldNumber(128, 0, 255), "VAL")
-          .appendField("(timer")
-          .appendField(new Blockly.FieldNumber(0), "TIMER")
-          .appendField(")");
-        this.setPreviousStatement(true, null);
-        this.setNextStatement(true, null);
-        this.setColour("#a68a2d");
-      }
-    };
-
-    Blockly.Blocks["kb_disp_clear"] = {
-      init: function () {
-        this.appendDummyInput().appendField("clear display");
-        this.setPreviousStatement(true, null);
-        this.setNextStatement(true, null);
-        this.setColour("#535ca6");
-      }
-    };
-
-    Blockly.Blocks["kb_disp_show"] = {
-      init: function () {
-        this.appendDummyInput().appendField("display");
-        this.setPreviousStatement(true, null);
-        this.setNextStatement(true, null);
-        this.setColour("#535ca6");
-      }
-    };
-
-    Blockly.Blocks["kb_disp_text"] = {
-      init: function () {
-        this.appendDummyInput()
-          .appendField("display text")
-          .appendField(new Blockly.FieldTextInput("Hello world!"), "TXT")
-          .appendField("at (X")
-          .appendField(new Blockly.FieldNumber(0), "X")
-          .appendField(",Y")
-          .appendField(new Blockly.FieldNumber(0), "Y")
-          .appendField(") font")
-          .appendField(new Blockly.FieldDropdown([
-            ["Arial_MT_10pt", "Arial_MT_10pt"],
-            ["Arial_MT_16pt", "Arial_MT_16pt"]
-          ]), "FONT");
-        this.setPreviousStatement(true, null);
-        this.setNextStatement(true, null);
-        this.setColour("#535ca6");
-      }
-    };
-
-    Blockly.Blocks["kb_neo_begin"] = {
-      init: function () {
-        this.appendDummyInput()
-          .appendField("NeoPixel begin Pin")
-          .appendField(new Blockly.FieldNumber(12), "PIN")
-          .appendField("Number of Pixels")
-          .appendField(new Blockly.FieldNumber(3), "CNT");
-        this.setPreviousStatement(true, null);
-        this.setNextStatement(true, null);
-        this.setColour("#9aa338");
-      }
-    };
-
-    Blockly.Blocks["kb_neo_clear"] = {
-      init: function () {
-        this.appendDummyInput().appendField("NeoPixel Clear");
-        this.setPreviousStatement(true, null);
-        this.setNextStatement(true, null);
-        this.setColour("#9aa338");
-      }
-    };
-
-    Blockly.Blocks["kb_neo_brightness"] = {
-      init: function () {
-        this.appendDummyInput()
-          .appendField("NeoPixel setBrightness (0-255)")
-          .appendField(new Blockly.FieldNumber(10, 0, 255), "VAL");
-        this.setPreviousStatement(true, null);
-        this.setNextStatement(true, null);
-        this.setColour("#9aa338");
-      }
-    };
-
-    Blockly.Blocks["kb_neo_set_pixel"] = {
-      init: function () {
-        this.appendDummyInput()
-          .appendField("NeoPixel set Pixel")
-          .appendField(new Blockly.FieldNumber(0), "IDX")
-          .appendField("Color")
-          .appendField(new Blockly.FieldColour("#ffffff"), "COLOR");
-        this.setPreviousStatement(true, null);
-        this.setNextStatement(true, null);
-        this.setColour("#9aa338");
-      }
-    };
-
-    Blockly.Blocks["kb_buz_begin"] = {
-      init: function () {
-        this.appendDummyInput().appendField("Buzzer begin");
-        this.setPreviousStatement(true, null);
-        this.setNextStatement(true, null);
-        this.setColour("#9c526b");
-      }
-    };
-
-    Blockly.Blocks["kb_buz_note"] = {
-      init: function () {
-        this.appendDummyInput()
-          .appendField("Buzzer Note")
-          .appendField(new Blockly.FieldDropdown([
-            ["C7", "C7"], ["D7", "D7"], ["E7", "E7"], ["G7", "G7"]
-          ]), "NOTE")
-          .appendField("Duration")
-          .appendField(new Blockly.FieldDropdown([
-            ["1/2", "500"], ["1/4", "250"], ["1/8", "125"]
-          ]), "DUR");
-        this.setPreviousStatement(true, null);
-        this.setNextStatement(true, null);
-        this.setColour("#9c526b");
-      }
-    };
-
-    Blockly.Blocks["kb_buz_freq"] = {
-      init: function () {
-        this.appendDummyInput()
-          .appendField("Buzzer Frequency")
-          .appendField(new Blockly.FieldNumber(262), "FREQ")
-          .appendField("Duration")
-          .appendField(new Blockly.FieldNumber(500), "DUR");
-        this.setPreviousStatement(true, null);
-        this.setNextStatement(true, null);
-        this.setColour("#9c526b");
-      }
-    };
-
-    Blockly.Blocks["kb_sd_begin"] = {
-      init: function () {
-        this.appendDummyInput().appendField("SD card begin");
-        this.setPreviousStatement(true, null);
-        this.setNextStatement(true, null);
-        this.setColour("#9c7246");
-      }
-    };
-
-    Blockly.Blocks["kb_sd_txt"] = {
-      init: function () {
-        this.appendDummyInput()
-          .appendField("SD card .txt file name")
-          .appendField(new Blockly.FieldDropdown([["file1", "file1"], ["log", "log"]]), "FILE")
-          .appendField("value")
-          .appendField(new Blockly.FieldTextInput("Hello KB-IDE"), "VAL");
-        this.setPreviousStatement(true, null);
-        this.setNextStatement(true, null);
-        this.setColour("#9c7246");
-      }
-    };
-
-    Blockly.Blocks["kb_time_delay_ms"] = {
-      init: function () {
-        this.appendDummyInput()
-          .appendField("delay")
-          .appendField(new Blockly.FieldNumber(1000), "MS")
-          .appendField("millisecond");
-        this.setPreviousStatement(true, null);
-        this.setNextStatement(true, null);
-        this.setColour("#a85555");
-      }
-    };
-
-    Blockly.Blocks["kb_time_delay_us"] = {
-      init: function () {
-        this.appendDummyInput()
-          .appendField("delay")
-          .appendField(new Blockly.FieldNumber(1000), "US")
-          .appendField("microseconds");
-        this.setPreviousStatement(true, null);
-        this.setNextStatement(true, null);
-        this.setColour("#a85555");
-      }
-    };
-
-    Blockly.Blocks["kb_time_ts_ms"] = {
-      init: function () {
-        this.appendDummyInput().appendField("timestamp millisecond");
-        this.setOutput(true, "Number");
-        this.setColour("#a85555");
-      }
-    };
-
-    Blockly.Blocks["kb_loop_forever"] = {
-      init: function () {
-        this.appendDummyInput().appendField("Forever");
-        this.appendStatementInput("DO").setCheck(null);
-        this.setPreviousStatement(true, null);
-        this.setNextStatement(true, null);
-        this.setColour("#5ca86b");
-      }
-    };
-
-    Blockly.Blocks["kb_fn_do"] = {
-      init: function () {
-        this.appendDummyInput()
-          .appendField("to")
-          .appendField(new Blockly.FieldTextInput("do something"), "NAME");
-        this.appendStatementInput("DO").setCheck(null);
-        this.setColour("#7e579c");
-      }
-    };
-
-    Blockly.Blocks["kb_fn_return_val"] = {
-      init: function () {
-        this.appendDummyInput()
-          .appendField("to")
-          .appendField(new Blockly.FieldTextInput("do something"), "NAME");
-        this.appendStatementInput("DO").setCheck(null);
-        this.appendValueInput("RET").appendField("return");
-        this.setColour("#7e579c");
-      }
-    };
-
-    Blockly.Blocks["kb_fn_if_return"] = {
-      init: function () {
-        this.appendValueInput("COND").appendField("if");
-        this.appendValueInput("VAL").appendField("return");
-        this.setPreviousStatement(true, null);
-        this.setNextStatement(true, null);
-        this.setColour("#7e579c");
-      }
-    };
-
-    Blockly.Blocks["kb_text_literal"] = {
-      init: function () {
-        this.appendDummyInput()
-          .appendField("\"")
-          .appendField(new Blockly.FieldTextInput("Hello World!"), "TXT")
-          .appendField("\"");
-        this.setOutput(true, "String");
-        this.setColour("#4c9a74");
-      }
-    };
-
-    Blockly.Blocks["kb_text_length"] = {
-      init: function () {
-        this.appendValueInput("STR").appendField("length of");
-        this.setOutput(true, "Number");
-        this.setColour("#4c9a74");
-      }
-    };
-
-    Blockly.Blocks["kb_text_empty"] = {
-      init: function () {
-        this.appendValueInput("STR");
-        this.appendDummyInput().appendField("is empty");
-        this.setOutput(true, "Boolean");
-        this.setColour("#4c9a74");
-      }
-    };
-
-    Blockly.Blocks["kb_wifi_connect"] = {
-      init: function () {
-        this.appendDummyInput()
-          .appendField("connect WiFi ssid")
-          .appendField(new Blockly.FieldTextInput("test"), "SSID")
-          .appendField("password")
-          .appendField(new Blockly.FieldTextInput("test"), "PASS");
-        this.setPreviousStatement(true, null);
-        this.setNextStatement(true, null);
-        this.setColour("#7c5295");
-      }
-    };
-
-    Blockly.Blocks["kb_wifi_ap"] = {
-      init: function () {
-        this.appendDummyInput()
-          .appendField("start wifi access point")
-          .appendField(new Blockly.FieldTextInput("KBPro AP"), "AP")
-          .appendField("password")
-          .appendField(new Blockly.FieldTextInput("123456789"), "PASS");
-        this.setPreviousStatement(true, null);
-        this.setNextStatement(true, null);
-        this.setColour("#7c5295");
-      }
-    };
-
-    Blockly.Blocks["kb_wifi_http_server"] = {
-      init: function () {
-        this.appendDummyInput()
-          .appendField("start HTTP server port")
-          .appendField(new Blockly.FieldNumber(80), "PORT");
-        this.setPreviousStatement(true, null);
-        this.setNextStatement(true, null);
-        this.setColour("#7c5295");
-      }
-    };
-
-    Blockly.Blocks["kb_wifi_get_ip"] = {
-      init: function () {
-        this.appendDummyInput().appendField("get IP address");
-        this.setOutput(true, "String");
-        this.setColour("#7c5295");
-      }
-    };
-
-    Blockly.Blocks["kb_bt_start"] = {
-      init: function () {
-        this.appendDummyInput()
-          .appendField("start bluetooth name")
-          .appendField(new Blockly.FieldTextInput("KB-Pro"), "NAME");
-        this.setPreviousStatement(true, null);
-        this.setNextStatement(true, null);
-        this.setColour("#52689c");
-      }
-    };
-
-    Blockly.Blocks["kb_bt_send"] = {
-      init: function () {
-        this.appendValueInput("MSG").appendField("Bluetooth send text");
-        this.appendDummyInput()
-          .appendField("with new line")
-          .appendField(new Blockly.FieldCheckbox("TRUE"), "NL");
-        this.setPreviousStatement(true, null);
-        this.setNextStatement(true, null);
-        this.setColour("#52689c");
-      }
-    };
-
-    Blockly.Blocks["kb_bt_on_recv"] = {
-      init: function () {
-        this.appendDummyInput().appendField("on Bluetooth received data");
-        this.appendStatementInput("DO").setCheck(null);
-        this.setColour("#52689c");
-      }
-    };
-
-    Blockly.Blocks["kb_bt_read_line"] = {
-      init: function () {
-        this.appendDummyInput().appendField("read line from Bluetooth data");
-        this.setOutput(true, "String");
-        this.setColour("#52689c");
-      }
-    };
-
-    Blockly.Blocks["kb_serial_init_usb"] = {
-      init: function () {
-        this.appendDummyInput()
-          .appendField("Initial USB Serial baud rate")
-          .appendField(new Blockly.FieldDropdown([
-            ["115200", "115200"],
-            ["9600", "9600"]
-          ]), "BAUD");
-        this.setPreviousStatement(true, null);
-        this.setNextStatement(true, null);
-        this.setColour("#4a8f8f");
-      }
-    };
-
-    Blockly.Blocks["kb_serial_write"] = {
-      init: function () {
-        this.appendValueInput("MSG").appendField("Serial write");
-        this.appendDummyInput()
-          .appendField("port")
-          .appendField(new Blockly.FieldDropdown([["UsbSerial", "UsbSerial"], ["Serial1", "Serial1"]]), "PORT")
-          .appendField("with new line")
-          .appendField(new Blockly.FieldCheckbox("TRUE"), "NL");
-        this.setPreviousStatement(true, null);
-        this.setNextStatement(true, null);
-        this.setColour("#4a8f8f");
-      }
-    };
-
-    Blockly.Blocks["kb_serial_read_line"] = {
-      init: function () {
-        this.appendDummyInput()
-          .appendField("Serial read line, port")
-          .appendField(new Blockly.FieldDropdown([["UsbSerial", "UsbSerial"], ["Serial1", "Serial1"]]), "PORT");
-        this.setOutput(true, "String");
-        this.setColour("#4a8f8f");
-      }
-    };
-
-    Blockly.Blocks["kb_task_every"] = {
-      init: function () {
-        this.appendDummyInput()
-          .appendField("do")
-          .appendField(new Blockly.FieldTextInput("MyJob"), "JOB")
-          .appendField("every")
-          .appendField(new Blockly.FieldNumber(500), "MS")
-          .appendField("milliseconds");
-        this.appendStatementInput("DO").setCheck(null);
-        this.setColour("#4c6496");
-      }
-    };
-
-    Blockly.Blocks["kb_task_after"] = {
-      init: function () {
-        this.appendDummyInput()
-          .appendField("do after")
-          .appendField(new Blockly.FieldNumber(500), "MS")
-          .appendField("milliseconds");
-        this.appendStatementInput("DO").setCheck(null);
-        this.setColour("#4c6496");
-      }
-    };
-
-    Blockly.Blocks["kb_task_stop"] = {
-      init: function () {
-        this.appendDummyInput()
-          .appendField("stop task")
-          .appendField(new Blockly.FieldTextInput("MyJob"), "JOB");
-        this.setPreviousStatement(true, null);
-        this.setNextStatement(true, null);
-        this.setColour("#4c6496");
-      }
-    };
-
-    Blockly.Blocks["kb_mqtt_begin"] = {
-      init: function () {
-        this.appendDummyInput()
-          .appendField("MQTT Begin")
-          .appendField("HOST").appendField(new Blockly.FieldTextInput("mqtt.cmmc.io"), "HOST")
-          .appendField("PORT").appendField(new Blockly.FieldNumber(1883), "PORT");
-        this.setPreviousStatement(true, null);
-        this.setNextStatement(true, null);
-        this.setColour("#7e579c");
-      }
-    };
-
-    Blockly.Blocks["kb_mqtt_connect"] = {
-      init: function () {
-        this.appendDummyInput()
-          .appendField("CONNECT")
-          .appendField(new Blockly.FieldTextInput("CLIENT-43G9VOP8"), "CLIENT");
-        this.setPreviousStatement(true, null);
-        this.setNextStatement(true, null);
-        this.setColour("#7e579c");
-      }
-    };
-
-    Blockly.Blocks["kb_mqtt_sub"] = {
-      init: function () {
-        this.appendDummyInput()
-          .appendField("MQTT SUBSCRIBE")
-          .appendField(new Blockly.FieldTextInput("KBIDE/"), "TOPIC");
-        this.setPreviousStatement(true, null);
-        this.setNextStatement(true, null);
-        this.setColour("#4c9a74");
-      }
-    };
-
-    Blockly.Blocks["kb_mqtt_pub"] = {
-      init: function () {
-        this.appendDummyInput()
-          .appendField("MQTT PUBLISH TOPIC")
-          .appendField(new Blockly.FieldTextInput("KBIDE/"), "TOPIC");
-        this.appendValueInput("DATA").appendField("DATA");
-        this.setPreviousStatement(true, null);
-        this.setNextStatement(true, null);
-        this.setColour("#4c9a74");
-      }
-    };
-
-    Blockly.Blocks["kb_mqtt_loop"] = {
-      init: function () {
-        this.appendDummyInput().appendField("MQTT LOOP");
-        this.setPreviousStatement(true, null);
-        this.setNextStatement(true, null);
-        this.setColour("#7e579c");
-      }
-    };
+      Blockly.Blocks["kb_gpio_preset_adc"] = {
+        init: function () {
+          this.appendDummyInput().appendField(new Blockly.FieldDropdown([["ADC4 (PIN32)", "ADC4_PIN32"], ["ADC1 (PIN36)", "ADC1_PIN36"], ["ADC2 (PIN39)", "ADC2_PIN39"]]), "ADC");
+          this.setOutput(true, "Number");
+          this.setColour("#5b6abf");
+        }
+      };
+      Blockly.Blocks["kb_gpio_preset_led"] = {
+        init: function () {
+          this.appendDummyInput().appendField(new Blockly.FieldDropdown([["LED (IO18)", "LED_IO18"], ["LED (IO19)", "LED_IO19"]]), "LED");
+          this.setOutput(true, "Number");
+          this.setColour("#5b6abf");
+        }
+      };
+      Blockly.Blocks["kb_gpio_set_pin"] = {
+        init: function () {
+          this.appendDummyInput().appendField("set pin").appendField(new Blockly.FieldNumber(25), "PIN").appendField("as").appendField(new Blockly.FieldDropdown([["OUTPUT", "OUTPUT"], ["INPUT", "INPUT"], ["INPUT_PULLUP", "INPUT_PULLUP"]]), "MODE");
+          this.setPreviousStatement(true, null);
+          this.setNextStatement(true, null);
+          this.setColour("#a68a2d");
+        }
+      };
+      Blockly.Blocks["kb_gpio_digital_read"] = {
+        init: function () {
+          this.appendDummyInput().appendField("digital read pin").appendField(new Blockly.FieldNumber(32), "PIN");
+          this.setOutput(true, "Number");
+          this.setColour("#a68a2d");
+        }
+      };
+      Blockly.Blocks["kb_gpio_digital_write"] = {
+        init: function () {
+          this.appendDummyInput().appendField("digital write pin").appendField(new Blockly.FieldNumber(33), "PIN").appendField("value").appendField(new Blockly.FieldNumber(1, 0, 1), "VAL");
+          this.setPreviousStatement(true, null);
+          this.setNextStatement(true, null);
+          this.setColour("#a68a2d");
+        }
+      };
+      Blockly.Blocks["kb_gpio_analog_read"] = {
+        init: function () {
+          this.appendDummyInput().appendField("read analog input pin").appendField(new Blockly.FieldNumber(36), "PIN");
+          this.setOutput(true, "Number");
+          this.setColour("#a68a2d");
+        }
+      };
+      Blockly.Blocks["kb_gpio_pwm_write"] = {
+        init: function () {
+          this.appendDummyInput().appendField("PWM write pin").appendField(new Blockly.FieldNumber(25), "PIN").appendField("value").appendField(new Blockly.FieldNumber(128, 0, 255), "VAL").appendField("(timer").appendField(new Blockly.FieldNumber(0), "TIMER").appendField(")");
+          this.setPreviousStatement(true, null);
+          this.setNextStatement(true, null);
+          this.setColour("#a68a2d");
+        }
+      };
+      Blockly.Blocks["kb_disp_clear"] = {
+        init: function () {
+          this.appendDummyInput().appendField("clear display");
+          this.setPreviousStatement(true, null);
+          this.setNextStatement(true, null);
+          this.setColour("#535ca6");
+        }
+      };
+      Blockly.Blocks["kb_disp_show"] = {
+        init: function () {
+          this.appendDummyInput().appendField("display");
+          this.setPreviousStatement(true, null);
+          this.setNextStatement(true, null);
+          this.setColour("#535ca6");
+        }
+      };
+      Blockly.Blocks["kb_disp_text"] = {
+        init: function () {
+          this.appendDummyInput().appendField("display text").appendField(new Blockly.FieldTextInput("Hello world!"), "TXT").appendField("at (X").appendField(new Blockly.FieldNumber(0), "X").appendField(",Y").appendField(new Blockly.FieldNumber(0), "Y").appendField(") font").appendField(new Blockly.FieldDropdown([["Arial_MT_10pt", "Arial_MT_10pt"], ["Arial_MT_16pt", "Arial_MT_16pt"]]), "FONT");
+          this.setPreviousStatement(true, null);
+          this.setNextStatement(true, null);
+          this.setColour("#535ca6");
+        }
+      };
+      Blockly.Blocks["kb_neo_begin"] = {
+        init: function () {
+          this.appendDummyInput().appendField("NeoPixel begin Pin").appendField(new Blockly.FieldNumber(12), "PIN").appendField("Number of Pixels").appendField(new Blockly.FieldNumber(3), "CNT");
+          this.setPreviousStatement(true, null);
+          this.setNextStatement(true, null);
+          this.setColour("#9aa338");
+        }
+      };
+      Blockly.Blocks["kb_neo_clear"] = {
+        init: function () {
+          this.appendDummyInput().appendField("NeoPixel Clear");
+          this.setPreviousStatement(true, null);
+          this.setNextStatement(true, null);
+          this.setColour("#9aa338");
+        }
+      };
+      Blockly.Blocks["kb_neo_brightness"] = {
+        init: function () {
+          this.appendDummyInput().appendField("NeoPixel setBrightness (0-255)").appendField(new Blockly.FieldNumber(10, 0, 255), "VAL");
+          this.setPreviousStatement(true, null);
+          this.setNextStatement(true, null);
+          this.setColour("#9aa338");
+        }
+      };
+      Blockly.Blocks["kb_neo_set_pixel"] = {
+        init: function () {
+          this.appendDummyInput().appendField("NeoPixel set Pixel").appendField(new Blockly.FieldNumber(0), "IDX").appendField("Color").appendField(new Blockly.FieldColour("#ffffff"), "COLOR");
+          this.setPreviousStatement(true, null);
+          this.setNextStatement(true, null);
+          this.setColour("#9aa338");
+        }
+      };
+      Blockly.Blocks["kb_buz_begin"] = {
+        init: function () {
+          this.appendDummyInput().appendField("Buzzer begin");
+          this.setPreviousStatement(true, null);
+          this.setNextStatement(true, null);
+          this.setColour("#9c526b");
+        }
+      };
+      Blockly.Blocks["kb_buz_note"] = {
+        init: function () {
+          this.appendDummyInput().appendField("Buzzer Note").appendField(new Blockly.FieldDropdown([["C7", "C7"], ["D7", "D7"], ["E7", "E7"], ["G7", "G7"]]), "NOTE").appendField("Duration").appendField(new Blockly.FieldDropdown([["1/2", "500"], ["1/4", "250"], ["1/8", "125"]]), "DUR");
+          this.setPreviousStatement(true, null);
+          this.setNextStatement(true, null);
+          this.setColour("#9c526b");
+        }
+      };
+      Blockly.Blocks["kb_buz_freq"] = {
+        init: function () {
+          this.appendDummyInput().appendField("Buzzer Frequency").appendField(new Blockly.FieldNumber(262), "FREQ").appendField("Duration").appendField(new Blockly.FieldNumber(500), "DUR");
+          this.setPreviousStatement(true, null);
+          this.setNextStatement(true, null);
+          this.setColour("#9c526b");
+        }
+      };
+      Blockly.Blocks["kb_sd_begin"] = {
+        init: function () {
+          this.appendDummyInput().appendField("SD card begin");
+          this.setPreviousStatement(true, null);
+          this.setNextStatement(true, null);
+          this.setColour("#9c7246");
+        }
+      };
+      Blockly.Blocks["kb_sd_txt"] = {
+        init: function () {
+          this.appendDummyInput().appendField("SD card .txt file name").appendField(new Blockly.FieldDropdown([["file1", "file1"], ["log", "log"]]), "FILE").appendField("value").appendField(new Blockly.FieldTextInput("Hello KB-IDE"), "VAL");
+          this.setPreviousStatement(true, null);
+          this.setNextStatement(true, null);
+          this.setColour("#9c7246");
+        }
+      };
+      Blockly.Blocks["kb_time_delay_ms"] = {
+        init: function () {
+          this.appendDummyInput().appendField("delay").appendField(new Blockly.FieldNumber(1000), "MS").appendField("millisecond");
+          this.setPreviousStatement(true, null);
+          this.setNextStatement(true, null);
+          this.setColour("#a85555");
+        }
+      };
+      Blockly.Blocks["kb_time_delay_us"] = {
+        init: function () {
+          this.appendDummyInput().appendField("delay").appendField(new Blockly.FieldNumber(1000), "US").appendField("microseconds");
+          this.setPreviousStatement(true, null);
+          this.setNextStatement(true, null);
+          this.setColour("#a85555");
+        }
+      };
+      Blockly.Blocks["kb_time_ts_ms"] = {
+        init: function () {
+          this.appendDummyInput().appendField("timestamp millisecond");
+          this.setOutput(true, "Number");
+          this.setColour("#a85555");
+        }
+      };
+      Blockly.Blocks["kb_loop_forever"] = {
+        init: function () {
+          this.appendDummyInput().appendField("Forever");
+          this.appendStatementInput("DO").setCheck(null);
+          this.setPreviousStatement(true, null);
+          this.setNextStatement(true, null);
+          this.setColour("#5ca86b");
+        }
+      };
+      Blockly.Blocks["kb_fn_do"] = {
+        init: function () {
+          this.appendDummyInput().appendField("to").appendField(new Blockly.FieldTextInput("do something"), "NAME");
+          this.appendStatementInput("DO").setCheck(null);
+          this.setColour("#7e579c");
+        }
+      };
+      Blockly.Blocks["kb_fn_return_val"] = {
+        init: function () {
+          this.appendDummyInput().appendField("to").appendField(new Blockly.FieldTextInput("do something"), "NAME");
+          this.appendStatementInput("DO").setCheck(null);
+          this.appendValueInput("RET").appendField("return");
+          this.setColour("#7e579c");
+        }
+      };
+      Blockly.Blocks["kb_fn_if_return"] = {
+        init: function () {
+          this.appendValueInput("COND").appendField("if");
+          this.appendValueInput("VAL").appendField("return");
+          this.setPreviousStatement(true, null);
+          this.setNextStatement(true, null);
+          this.setColour("#7e579c");
+        }
+      };
+      Blockly.Blocks["kb_text_literal"] = {
+        init: function () {
+          this.appendDummyInput().appendField("\"").appendField(new Blockly.FieldTextInput("Hello World!"), "TXT").appendField("\"");
+          this.setOutput(true, "String");
+          this.setColour("#4c9a74");
+        }
+      };
+      Blockly.Blocks["kb_text_length"] = {
+        init: function () {
+          this.appendValueInput("STR").appendField("length of");
+          this.setOutput(true, "Number");
+          this.setColour("#4c9a74");
+        }
+      };
+      Blockly.Blocks["kb_text_empty"] = {
+        init: function () {
+          this.appendValueInput("STR");
+          this.appendDummyInput().appendField("is empty");
+          this.setOutput(true, "Boolean");
+          this.setColour("#4c9a74");
+        }
+      };
+      Blockly.Blocks["kb_wifi_connect"] = {
+        init: function () {
+          this.appendDummyInput().appendField("connect WiFi ssid").appendField(new Blockly.FieldTextInput("test"), "SSID").appendField("password").appendField(new Blockly.FieldTextInput("test"), "PASS");
+          this.setPreviousStatement(true, null);
+          this.setNextStatement(true, null);
+          this.setColour("#7c5295");
+        }
+      };
+      Blockly.Blocks["kb_wifi_ap"] = {
+        init: function () {
+          this.appendDummyInput().appendField("start wifi access point").appendField(new Blockly.FieldTextInput("KBPro AP"), "AP").appendField("password").appendField(new Blockly.FieldTextInput("123456789"), "PASS");
+          this.setPreviousStatement(true, null);
+          this.setNextStatement(true, null);
+          this.setColour("#7c5295");
+        }
+      };
+      Blockly.Blocks["kb_wifi_http_server"] = {
+        init: function () {
+          this.appendDummyInput().appendField("start HTTP server port").appendField(new Blockly.FieldNumber(80), "PORT");
+          this.setPreviousStatement(true, null);
+          this.setNextStatement(true, null);
+          this.setColour("#7c5295");
+        }
+      };
+      Blockly.Blocks["kb_wifi_get_ip"] = {
+        init: function () {
+          this.appendDummyInput().appendField("get IP address");
+          this.setOutput(true, "String");
+          this.setColour("#7c5295");
+        }
+      };
+      Blockly.Blocks["kb_bt_start"] = {
+        init: function () {
+          this.appendDummyInput().appendField("start bluetooth name").appendField(new Blockly.FieldTextInput("KB-Pro"), "NAME");
+          this.setPreviousStatement(true, null);
+          this.setNextStatement(true, null);
+          this.setColour("#52689c");
+        }
+      };
+      Blockly.Blocks["kb_bt_send"] = {
+        init: function () {
+          this.appendValueInput("MSG").appendField("Bluetooth send text");
+          this.appendDummyInput().appendField("with new line").appendField(new Blockly.FieldCheckbox("TRUE"), "NL");
+          this.setPreviousStatement(true, null);
+          this.setNextStatement(true, null);
+          this.setColour("#52689c");
+        }
+      };
+      Blockly.Blocks["kb_bt_on_recv"] = {
+        init: function () {
+          this.appendDummyInput().appendField("on Bluetooth received data");
+          this.appendStatementInput("DO").setCheck(null);
+          this.setColour("#52689c");
+        }
+      };
+      Blockly.Blocks["kb_bt_read_line"] = {
+        init: function () {
+          this.appendDummyInput().appendField("read line from Bluetooth data");
+          this.setOutput(true, "String");
+          this.setColour("#52689c");
+        }
+      };
+      Blockly.Blocks["kb_serial_init_usb"] = {
+        init: function () {
+          this.appendDummyInput().appendField("Initial USB Serial baud rate").appendField(new Blockly.FieldDropdown([["115200", "115200"], ["9600", "9600"]]), "BAUD");
+          this.setPreviousStatement(true, null);
+          this.setNextStatement(true, null);
+          this.setColour("#4a8f8f");
+        }
+      };
+      Blockly.Blocks["kb_serial_write"] = {
+        init: function () {
+          this.appendValueInput("MSG").appendField("Serial write");
+          this.appendDummyInput().appendField("port").appendField(new Blockly.FieldDropdown([["UsbSerial", "UsbSerial"], ["Serial1", "Serial1"]]), "PORT").appendField("with new line").appendField(new Blockly.FieldCheckbox("TRUE"), "NL");
+          this.setPreviousStatement(true, null);
+          this.setNextStatement(true, null);
+          this.setColour("#4a8f8f");
+        }
+      };
+      Blockly.Blocks["kb_serial_read_line"] = {
+        init: function () {
+          this.appendDummyInput().appendField("Serial read line, port").appendField(new Blockly.FieldDropdown([["UsbSerial", "UsbSerial"], ["Serial1", "Serial1"]]), "PORT");
+          this.setOutput(true, "String");
+          this.setColour("#4a8f8f");
+        }
+      };
+      Blockly.Blocks["kb_task_every"] = {
+        init: function () {
+          this.appendDummyInput().appendField("do").appendField(new Blockly.FieldTextInput("MyJob"), "JOB").appendField("every").appendField(new Blockly.FieldNumber(500), "MS").appendField("milliseconds");
+          this.appendStatementInput("DO").setCheck(null);
+          this.setColour("#4c6496");
+        }
+      };
+      Blockly.Blocks["kb_task_after"] = {
+        init: function () {
+          this.appendDummyInput().appendField("do after").appendField(new Blockly.FieldNumber(500), "MS").appendField("milliseconds");
+          this.appendStatementInput("DO").setCheck(null);
+          this.setColour("#4c6496");
+        }
+      };
+      Blockly.Blocks["kb_task_stop"] = {
+        init: function () {
+          this.appendDummyInput().appendField("stop task").appendField(new Blockly.FieldTextInput("MyJob"), "JOB");
+          this.setPreviousStatement(true, null);
+          this.setNextStatement(true, null);
+          this.setColour("#4c6496");
+        }
+      };
+      Blockly.Blocks["kb_mqtt_begin"] = {
+        init: function () {
+          this.appendDummyInput().appendField("MQTT Begin").appendField("HOST").appendField(new Blockly.FieldTextInput("mqtt.cmmc.io"), "HOST").appendField("PORT").appendField(new Blockly.FieldNumber(1883), "PORT");
+          this.setPreviousStatement(true, null);
+          this.setNextStatement(true, null);
+          this.setColour("#7e579c");
+        }
+      };
+      Blockly.Blocks["kb_mqtt_connect"] = {
+        init: function () {
+          this.appendDummyInput().appendField("CONNECT").appendField(new Blockly.FieldTextInput("CLIENT-43G9VOP8"), "CLIENT");
+          this.setPreviousStatement(true, null);
+          this.setNextStatement(true, null);
+          this.setColour("#7e579c");
+        }
+      };
+      Blockly.Blocks["kb_mqtt_sub"] = {
+        init: function () {
+          this.appendDummyInput().appendField("MQTT SUBSCRIBE").appendField(new Blockly.FieldTextInput("KBIDE/"), "TOPIC");
+          this.setPreviousStatement(true, null);
+          this.setNextStatement(true, null);
+          this.setColour("#4c9a74");
+        }
+      };
+      Blockly.Blocks["kb_mqtt_pub"] = {
+        init: function () {
+          this.appendDummyInput().appendField("MQTT PUBLISH TOPIC").appendField(new Blockly.FieldTextInput("KBIDE/"), "TOPIC");
+          this.appendValueInput("DATA").appendField("DATA");
+          this.setPreviousStatement(true, null);
+          this.setNextStatement(true, null);
+          this.setColour("#4c9a74");
+        }
+      };
+      Blockly.Blocks["kb_mqtt_loop"] = {
+        init: function () {
+          this.appendDummyInput().appendField("MQTT LOOP");
+          this.setPreviousStatement(true, null);
+          this.setNextStatement(true, null);
+          this.setColour("#7e579c");
+        }
+      };
+    }
 
     function buildToolboxXml(boardName) {
       const profile = BOARD_PROFILES[boardName] || BOARD_PROFILES["IPST-WiFi"];
@@ -1398,6 +1230,14 @@
     let serialPortObj = null;
     let activeBoardForBlockly = null;
     let simLedState = false;
+    let blockGenTimer = null;
+
+    function appendLog(line) {
+      const box = document.getElementById("serialLogBox");
+      if (!box) return;
+      box.textContent += `\n${line}`;
+      box.scrollTop = box.scrollHeight;
+    }
 
     function updateSimulatorView() {
       const board = document.getElementById("boardSelect").value;
@@ -1422,32 +1262,29 @@
       document.getElementById("simLed1").classList.add("on");
       document.getElementById("simLed2").classList.add("on");
       document.getElementById("simStatusLabel").textContent = "สถานะ: กำลังรันจำลองภารกิจ";
-      document.getElementById("simScreen").textContent =
-        `[SIM RUNNING on ${board}]\nภารกิจ: ${missionName}\n${p.sampleTelemetry}`;
+      document.getElementById("simScreen").textContent = `[SIM RUNNING on ${board}]\nภารกิจ: ${missionName}\n${p.sampleTelemetry}`;
     }
 
     function renderBoardTiles() {
       const q = (document.getElementById("boardSearch").value || "").trim().toLowerCase();
       const activeBoard = document.getElementById("boardSelect").value;
       const grid = document.getElementById("boardTilesGrid");
+      grid.innerHTML = "";
 
-      const names = Object.keys(BOARD_PROFILES).filter(n => !q || n.toLowerCase().includes(q));
-      grid.innerHTML = names.map(name => {
-        const p = BOARD_PROFILES[name];
-        return `
-          <button type="button" class="board-tile ${name === activeBoard ? "active" : ""}" onclick="pickBoard('${name.replace(/'/g, "\\'")}')">
-            <div class="board-tile-title">${name}</div>
-            <div class="board-tile-sub">${p.group}</div>
-          </button>
-        `;
-      }).join("");
-    }
-
-    function filterBoardTiles() { renderBoardTiles(); }
-
-    function pickBoard(name) {
-      document.getElementById("boardSelect").value = name;
-      onBoardOrMissionChange();
+      Object.keys(BOARD_PROFILES)
+        .filter(n => !q || n.toLowerCase().includes(q))
+        .forEach(name => {
+          const p = BOARD_PROFILES[name];
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = `board-tile ${name === activeBoard ? "active" : ""}`;
+          btn.innerHTML = `<div class="board-tile-title">${name}</div><div class="board-tile-sub">${p.group}</div>`;
+          btn.addEventListener("click", () => {
+            document.getElementById("boardSelect").value = name;
+            onBoardOrMissionChange();
+          });
+          grid.appendChild(btn);
+        });
     }
 
     function updateStatusBar() {
@@ -1501,28 +1338,41 @@ void loop() {
 }`;
     }
 
+    function scheduleBlockGenerate() {
+      clearTimeout(blockGenTimer);
+      blockGenTimer = setTimeout(() => {
+        generateFromBlocks();
+      }, 150);
+    }
+
     function ensureBlocklyWorkspace() {
+      if (typeof Blockly === "undefined") return;
+      registerCustomBlocks();
       const board = document.getElementById("boardSelect").value;
       document.getElementById("blockBoardLabel").textContent = `ชุดบล็อก: ${board}`;
       const xmlString = buildToolboxXml(board);
 
-      if (!workspace) {
-        workspace = Blockly.inject("blocklyDiv", {
-          toolbox: xmlString,
-          scrollbars: true,
-          trashcan: true
-        });
-        workspace.addChangeListener(generateFromBlocks);
-        activeBoardForBlockly = board;
-        generateFromBlocks();
-      } else if (activeBoardForBlockly !== board) {
-        workspace.updateToolbox(xmlString);
-        activeBoardForBlockly = board;
-        generateFromBlocks();
+      try {
+        if (!workspace) {
+          workspace = Blockly.inject("blocklyDiv", {
+            toolbox: xmlString,
+            scrollbars: true,
+            trashcan: true
+          });
+          workspace.addChangeListener(scheduleBlockGenerate);
+          activeBoardForBlockly = board;
+          generateFromBlocks();
+        } else if (activeBoardForBlockly !== board) {
+          workspace.updateToolbox(xmlString);
+          activeBoardForBlockly = board;
+          generateFromBlocks();
+        }
+        setTimeout(() => {
+          if (workspace) Blockly.svgResize(workspace);
+        }, 60);
+      } catch (err) {
+        appendLog(`[WARN] ปรับปรุงพื้นที่ต่อบล็อก: ${err.message}`);
       }
-      setTimeout(() => {
-        if (workspace) Blockly.svgResize(workspace);
-      }, 60);
     }
 
     function onBoardOrMissionChange() {
@@ -1572,10 +1422,8 @@ void loop() {
 
     async function connectWebSerial() {
       const baud = Number(document.getElementById("baudSelect").value) || 115200;
-      const logBox = document.getElementById("serialLogBox");
       if (!("serial" in navigator)) {
-        logBox.innerHTML += `\n[แจ้งเตือน] เบราว์เซอร์นี้ไม่รองรับ Web Serial — กด "ดาวน์โหลดไฟล์โค้ด (.ino)" เพื่อเปิดในโปรแกรมบอร์ดได้ทันที`;
-        logBox.scrollTop = logBox.scrollHeight;
+        appendLog(`[แจ้งเตือน] เบราว์เซอร์นี้ไม่รองรับ Web Serial — กด "ดาวน์โหลดไฟล์โค้ด (.ino)" เพื่อเปิดในโปรแกรมบอร์ดได้ทันที`);
         return;
       }
       try {
@@ -1583,16 +1431,13 @@ void loop() {
         await serialPortObj.open({ baudRate: baud });
         document.getElementById("serialConnState").textContent = `สถานะ: เชื่อมต่อแล้ว (${baud})`;
         document.getElementById("quickPortHint").textContent = `เชื่อมต่อพอร์ตจริงแล้ว @ ${baud}`;
-        logBox.innerHTML += `\n[เชื่อมต่อพอร์ตสำเร็จ @ ${baud}]`;
-        logBox.scrollTop = logBox.scrollHeight;
+        appendLog(`[เชื่อมต่อพอร์ตสำเร็จ @ ${baud}]`);
       } catch {
-        logBox.innerHTML += `\n[ไม่ได้เลือกพอร์ตหรือยกเลิกการเชื่อมต่อ]`;
-        logBox.scrollTop = logBox.scrollHeight;
+        appendLog(`[ไม่ได้เลือกพอร์ตหรือยกเลิกการเชื่อมต่อ]`);
       }
     }
 
     async function uploadCurrentCode() {
-      const logBox = document.getElementById("serialLogBox");
       const board = document.getElementById("boardSelect").value;
       const payload = getActiveCodePayload();
 
@@ -1608,14 +1453,13 @@ void loop() {
           await writer.write(encoder.encode(payload + "\n"));
           writer.releaseLock();
           document.getElementById("serialConnState").textContent = "สถานะ: อัปโหลดโค้ดผ่านพอร์ตแล้ว";
-          logBox.innerHTML += `\n[UPLOAD] ส่งโค้ดไปยังบอร์ด ${board} ผ่านพอร์ตอนุกรมสำเร็จ`;
+          appendLog(`[UPLOAD] ส่งโค้ดไปยังบอร์ด ${board} ผ่านพอร์ตอนุกรมสำเร็จ`);
         } catch {
-          logBox.innerHTML += `\n[UPLOAD ERROR] ส่งข้อมูลไปที่พอร์ตไม่สำเร็จ`;
+          appendLog(`[UPLOAD ERROR] ส่งข้อมูลไปที่พอร์ตไม่สำเร็จ`);
         }
       } else {
-        logBox.innerHTML += `\n[UPLOAD READY] เตรียมโค้ดของบอร์ด ${board} เรียบร้อย (กด "เชื่อมต่อบอร์ด" บน Chrome/Edge เพื่อส่งตรงเข้าพอร์ต หรือดาวน์โหลดไฟล์ .ino)`;
+        appendLog(`[UPLOAD READY] เตรียมโค้ดของบอร์ด ${board} เรียบร้อย (กด "เชื่อมต่อบอร์ด" บน Chrome/Edge เพื่อส่งตรงเข้าพอร์ต หรือดาวน์โหลดไฟล์ .ino)`);
       }
-      logBox.scrollTop = logBox.scrollHeight;
     }
 
     async function sendSerialMessage() {
@@ -1623,7 +1467,6 @@ void loop() {
       const msg = input.value;
       const ending = document.getElementById("lineEndingSelect").value;
       const suffix = ending === "CRLF" ? "\r\n" : ending === "LF" ? "\n" : ending === "CR" ? "\r" : "";
-      const logBox = document.getElementById("serialLogBox");
 
       if (!msg && ending === "RAW") return;
 
@@ -1633,19 +1476,53 @@ void loop() {
           const encoder = new TextEncoder();
           await writer.write(encoder.encode(msg + suffix));
           writer.releaseLock();
-          logBox.innerHTML += `\nTX [${ending}]: ${msg}`;
+          appendLog(`TX [${ending}]: ${msg}`);
         } catch {
-          logBox.innerHTML += `\n[ส่งข้อความผ่านพอร์ตไม่สำเร็จ]`;
+          appendLog(`[ส่งข้อความผ่านพอร์ตไม่สำเร็จ]`);
         }
       } else {
-        logBox.innerHTML += `\nSIM-TX [${ending}]: ${msg}`;
+        appendLog(`SIM-TX [${ending}]: ${msg}`);
       }
-      logBox.scrollTop = logBox.scrollHeight;
       input.value = "";
     }
 
     function clearSerialLog() {
       document.getElementById("serialLogBox").textContent = "[ล้างข้อความแล้ว]";
+    }
+
+    function sanitizeFnName(raw) {
+      const cleaned = String(raw || "doSomething").replace(/[^a-zA-Z0-9_]/g, "_");
+      return cleaned || "doSomething";
+    }
+
+    function indentText(str, spaces) {
+      const pad = " ".repeat(spaces);
+      return (str || "// empty").split("\n").map(l => pad + l).join("\n");
+    }
+
+    function exprToText(block) {
+      if (!block) return "";
+      if (block.type === "kb_gpio_preset_adc") return block.getFieldValue("ADC");
+      if (block.type === "kb_gpio_preset_led") return block.getFieldValue("LED");
+      if (block.type === "kb_gpio_digital_read") return `digitalRead(${block.getFieldValue("PIN")})`;
+      if (block.type === "kb_gpio_analog_read") return `analogRead(${block.getFieldValue("PIN")})`;
+      if (block.type === "kb_time_ts_ms") return `millis()`;
+      if (block.type === "kb_text_literal") return `"${block.getFieldValue("TXT")}"`;
+      if (block.type === "kb_text_length") return `(${exprToText(block.getInputTargetBlock("STR")) || "\"\""}).length()`;
+      if (block.type === "kb_text_empty") return `(${exprToText(block.getInputTargetBlock("STR")) || "\"\""}).isEmpty()`;
+      if (block.type === "kb_wifi_get_ip") return `wifi.localIP()`;
+      if (block.type === "kb_bt_read_line") return `bluetooth.readLine()`;
+      if (block.type === "kb_serial_read_line") return `${block.getFieldValue("PORT")}.readLine()`;
+      if (block.type === "logic_compare") {
+        const a = exprToText(block.getInputTargetBlock("A")) || "a";
+        const b = exprToText(block.getInputTargetBlock("B")) || "b";
+        const opMap = { EQ: "==", NEQ: "!=", LT: "<", LTE: "<=", GT: ">", GTE: ">=" };
+        return `(${a} ${opMap[block.getFieldValue("OP")] || "=="} ${b})`;
+      }
+      if (block.type === "logic_boolean") {
+        return block.getFieldValue("BOOL") === "TRUE" ? "true" : "false";
+      }
+      return block.type;
     }
 
     function blockToPseudoCode(block) {
@@ -1801,57 +1678,26 @@ void loop() {
       return next ? `${line}\n${blockToPseudoCode(next)}` : line;
     }
 
-    function sanitizeFnName(raw) {
-      const cleaned = String(raw || "doSomething").replace(/[^a-zA-Z0-9_]/g, "_");
-      return cleaned || "doSomething";
-    }
-
-    function exprToText(block) {
-      if (!block) return "";
-      if (block.type === "kb_gpio_preset_adc") return block.getFieldValue("ADC");
-      if (block.type === "kb_gpio_preset_led") return block.getFieldValue("LED");
-      if (block.type === "kb_gpio_digital_read") return `digitalRead(${block.getFieldValue("PIN")})`;
-      if (block.type === "kb_gpio_analog_read") return `analogRead(${block.getFieldValue("PIN")})`;
-      if (block.type === "kb_time_ts_ms") return `millis()`;
-      if (block.type === "kb_text_literal") return `"${block.getFieldValue("TXT")}"`;
-      if (block.type === "kb_text_length") return `(${exprToText(block.getInputTargetBlock("STR")) || "\"\""}).length()`;
-      if (block.type === "kb_text_empty") return `(${exprToText(block.getInputTargetBlock("STR")) || "\"\""}).isEmpty()`;
-      if (block.type === "kb_wifi_get_ip") return `wifi.localIP()`;
-      if (block.type === "kb_bt_read_line") return `bluetooth.readLine()`;
-      if (block.type === "kb_serial_read_line") return `${block.getFieldValue("PORT")}.readLine()`;
-      if (block.type === "logic_compare") {
-        const a = exprToText(block.getInputTargetBlock("A")) || "a";
-        const b = exprToText(block.getInputTargetBlock("B")) || "b";
-        const opMap = { EQ: "==", NEQ: "!=", LT: "<", LTE: "<=", GT: ">", GTE: ">=" };
-        return `(${a} ${opMap[block.getFieldValue("OP")] || "=="} ${b})`;
-      }
-      if (block.type === "logic_boolean") {
-        return block.getFieldValue("BOOL") === "TRUE" ? "true" : "false";
-      }
-      return block.type;
-    }
-
-    function indentText(str, spaces) {
-      const pad = " ".repeat(spaces);
-      return (str || "// empty").split("\n").map(l => pad + l).join("\n");
-    }
-
     function generateFromBlocks() {
       if (!workspace) return;
-      const board = document.getElementById("boardSelect").value;
-      const missionId = document.getElementById("missionSelect").value;
-      const topBlocks = workspace.getTopBlocks(true);
-      const codeLines = topBlocks.map(b => blockToPseudoCode(b)).filter(Boolean).join("\n\n");
-      const xml = Blockly.Xml.workspaceToDom(workspace);
-      const xmlText = Blockly.Xml.domToText(xml);
+      try {
+        const board = document.getElementById("boardSelect").value;
+        const missionId = document.getElementById("missionSelect").value;
+        const topBlocks = workspace.getTopBlocks(true);
+        const codeLines = topBlocks.map(b => blockToPseudoCode(b)).filter(Boolean).join("\n\n");
+        const xml = Blockly.Xml.workspaceToDom(workspace);
+        const xmlText = Blockly.Xml.domToText(xml);
 
-      document.getElementById("blockGeneratedCode").textContent =
+        document.getElementById("blockGeneratedCode").textContent =
 `// บอร์ด: ${board} | ภารกิจ: ${missionId}
 ${codeLines || "// เลือกหมวดบล็อกด้านซ้ายและลากมาต่อเพื่อสร้างโค้ด"}
 
 /* Blockly XML Structure:
 ${xmlText}
 */`;
+      } catch {
+        // ข้ามการอัปเดตชั่วคราวหากบล็อกกำลังถูกย้าย
+      }
     }
 
     function clearBlocks() {
@@ -1861,46 +1707,77 @@ ${xmlText}
       }
     }
 
-    document.getElementById("missionForm").addEventListener("submit", function (e) {
-      e.preventDefault();
+    function bindEvents() {
+      document.getElementById("btnQuickConnect").addEventListener("click", connectWebSerial);
+      document.getElementById("btnQuickUpload").addEventListener("click", uploadCurrentCode);
+      document.getElementById("btnTextConnect").addEventListener("click", connectWebSerial);
+      document.getElementById("btnTextUpload").addEventListener("click", uploadCurrentCode);
+      document.getElementById("btnBlockConnect").addEventListener("click", connectWebSerial);
+      document.getElementById("btnBlockUpload").addEventListener("click", uploadCurrentCode);
 
-      const clipUrl = document.getElementById("clipUrl").value.trim();
-      const clipFile = document.getElementById("clipFile").files[0];
+      document.getElementById("boardSearch").addEventListener("input", renderBoardTiles);
+      document.getElementById("boardSelect").addEventListener("change", onBoardOrMissionChange);
+      document.getElementById("comPortSelect").addEventListener("change", updateStatusBar);
+      document.getElementById("baudSelect").addEventListener("change", updateStatusBar);
+      document.getElementById("missionSelect").addEventListener("change", onBoardOrMissionChange);
 
-      if (!clipUrl && !clipFile) {
-        alert("กรุณาแนบลิงก์คลิปวิดีโอหรืออัปโหลดไฟล์คลิปหลักฐานการผ่านภารกิจก่อนส่งงานครับ (จำเป็นในทุกแบบการส่ง)");
-        return;
-      }
+      document.getElementById("btnRunSim").addEventListener("click", runBoardSimulation);
+      document.getElementById("btnToggleLed").addEventListener("click", toggleSimLed);
 
-      if (currentMode === "file") {
-        const codeFile = document.getElementById("codeFileInput").files[0];
-        if (!codeFile) {
-          alert("กรุณาเลือกไฟล์โค้ดก่อนครับ");
+      document.getElementById("tab-text").addEventListener("click", () => switchMode("text"));
+      document.getElementById("tab-block").addEventListener("click", () => switchMode("block"));
+      document.getElementById("tab-file").addEventListener("click", () => switchMode("file"));
+
+      document.getElementById("btnLoadStarter").addEventListener("click", loadStarterForSelection);
+      document.getElementById("btnDownloadCode").addEventListener("click", downloadTextCode);
+      document.getElementById("btnGenBlocks").addEventListener("click", generateFromBlocks);
+      document.getElementById("btnClearBlocks").addEventListener("click", clearBlocks);
+
+      document.getElementById("btnSendSerial").addEventListener("click", sendSerialMessage);
+      document.getElementById("btnClearSerial").addEventListener("click", clearSerialLog);
+
+      document.getElementById("missionForm").addEventListener("submit", function (e) {
+        e.preventDefault();
+
+        const clipUrl = document.getElementById("clipUrl").value.trim();
+        const clipFile = document.getElementById("clipFile").files[0];
+
+        if (!clipUrl && !clipFile) {
+          alert("กรุณาแนบลิงก์คลิปวิดีโอหรืออัปโหลดไฟล์คลิปหลักฐานการผ่านภารกิจก่อนส่งงานครับ (จำเป็นในทุกแบบการส่ง)");
           return;
         }
-      }
 
-      const modeLabel = {
-        text: "แบบที่ 1: เขียนโค้ดตัวอักษรในเว็บ",
-        block: "แบบที่ 2: ต่อบล็อกในเว็บ (KBIDE + microBlock)",
-        file: "แบบที่ 3: อัปโหลดไฟล์โค้ด"
-      }[currentMode];
+        if (currentMode === "file") {
+          const codeFile = document.getElementById("codeFileInput").files[0];
+          if (!codeFile) {
+            alert("กรุณาเลือกไฟล์โค้ดก่อนครับ");
+            return;
+          }
+        }
 
-      const missionText = document.getElementById("missionSelect").selectedOptions[0].text;
-      const clipInfo = clipUrl ? `ลิงก์คลิป: ${clipUrl}` : `ไฟล์คลิป: ${clipFile.name}`;
+        const modeLabel = {
+          text: "แบบที่ 1: เขียนโค้ดตัวอักษรในเว็บ",
+          block: "แบบที่ 2: ต่อบล็อกในเว็บ (KBIDE + microBlock)",
+          file: "แบบที่ 3: อัปโหลดไฟล์โค้ด"
+        }[currentMode];
 
-      const summary = document.getElementById("submitSummary");
-      summary.style.display = "block";
-      summary.innerHTML = `
-        <strong>ตรวจสอบข้อมูลครบถ้วนพร้อมส่ง!</strong><br>
-        ผู้ส่ง: ${document.getElementById("studentName").value} (${document.getElementById("classGroup").value})<br>
-        บอร์ด: <strong>${document.getElementById("boardSelect").value}</strong> | พอร์ต: <strong>${document.getElementById("comPortSelect").value} @ ${document.getElementById("baudSelect").value}</strong><br>
-        ภารกิจ: <strong>${missionText}</strong> | รูปแบบโค้ด: <strong>${modeLabel}</strong><br>
-        หลักฐานคลิป: <strong>${clipInfo}</strong>
-      `;
-    });
+        const missionText = document.getElementById("missionSelect").selectedOptions[0].text;
+        const clipInfo = clipUrl ? `ลิงก์คลิป: ${clipUrl}` : `ไฟล์คลิป: ${clipFile.name}`;
+
+        const summary = document.getElementById("submitSummary");
+        summary.style.display = "block";
+        summary.innerHTML = `
+          <strong>ตรวจสอบข้อมูลครบถ้วนพร้อมส่ง!</strong><br>
+          ผู้ส่ง: ${document.getElementById("studentName").value} (${document.getElementById("classGroup").value})<br>
+          บอร์ด: <strong>${document.getElementById("boardSelect").value}</strong> | พอร์ต: <strong>${document.getElementById("comPortSelect").value} @ ${document.getElementById("baudSelect").value}</strong><br>
+          ภารกิจ: <strong>${missionText}</strong> | รูปแบบโค้ด: <strong>${modeLabel}</strong><br>
+          หลักฐานคลิป: <strong>${clipInfo}</strong>
+        `;
+      });
+    }
 
     initMissionOptions();
+    bindEvents();
     renderBoardTiles();
     updateSimulatorView();
     updateStatusBar();
