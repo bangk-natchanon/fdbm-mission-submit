@@ -565,7 +565,7 @@
             <button type="button" class="btn-upload" id="btnBlockUpload">อัปโหลดโค้ด</button>
           </div>
           <div id="blocklyDiv"></div>
-          <label>โค้ดที่ได้จากการต่อบล็อก (อัปเดตอัตโนมัติเมื่อหยุดขยับ)</label>
+          <label>โค้ดที่ได้จากการต่อบล็อก (กดปุ่มอัปเดตโค้ดจากบล็อก หรือหยุดแก้ไขบล็อกชั่วครู่)</label>
           <div id="blockGeneratedCode" class="generated-preview">// เลือกบอร์ดและต่อบล็อกด้านบนเพื่อสร้างโค้ด</div>
         </div>
 
@@ -1338,11 +1338,20 @@ void loop() {
 }`;
     }
 
-    function scheduleBlockGenerate() {
-      clearTimeout(blockGenTimer);
-      blockGenTimer = setTimeout(() => {
-        generateFromBlocks();
-      }, 150);
+    function handleWorkspaceEvent(event) {
+      if (!event) return;
+      if (event.type === Blockly.Events.UI) return;
+      if (
+        event.type === Blockly.Events.BLOCK_CREATE ||
+        event.type === Blockly.Events.BLOCK_DELETE ||
+        event.type === Blockly.Events.BLOCK_CHANGE ||
+        event.type === Blockly.Events.BLOCK_MOVE
+      ) {
+        clearTimeout(blockGenTimer);
+        blockGenTimer = setTimeout(() => {
+          generateFromBlocks(false);
+        }, 300);
+      }
     }
 
     function ensureBlocklyWorkspace() {
@@ -1350,26 +1359,25 @@ void loop() {
       registerCustomBlocks();
       const board = document.getElementById("boardSelect").value;
       document.getElementById("blockBoardLabel").textContent = `ชุดบล็อก: ${board}`;
-      const xmlString = buildToolboxXml(board);
 
       try {
         if (!workspace) {
           workspace = Blockly.inject("blocklyDiv", {
-            toolbox: xmlString,
+            toolbox: buildToolboxXml(board),
             scrollbars: true,
             trashcan: true
           });
-          workspace.addChangeListener(scheduleBlockGenerate);
+          workspace.addChangeListener(handleWorkspaceEvent);
           activeBoardForBlockly = board;
-          generateFromBlocks();
+          generateFromBlocks(false);
         } else if (activeBoardForBlockly !== board) {
-          workspace.updateToolbox(xmlString);
+          workspace.updateToolbox(buildToolboxXml(board));
           activeBoardForBlockly = board;
-          generateFromBlocks();
+          generateFromBlocks(false);
         }
         setTimeout(() => {
           if (workspace) Blockly.svgResize(workspace);
-        }, 60);
+        }, 80);
       } catch (err) {
         appendLog(`[WARN] ปรับปรุงพื้นที่ต่อบล็อก: ${err.message}`);
       }
@@ -1399,7 +1407,7 @@ void loop() {
 
     function getActiveCodePayload() {
       if (currentMode === "block") {
-        generateFromBlocks();
+        generateFromBlocks(true);
         return document.getElementById("blockGeneratedCode").textContent;
       }
       if (currentMode === "text") {
@@ -1678,23 +1686,23 @@ void loop() {
       return next ? `${line}\n${blockToPseudoCode(next)}` : line;
     }
 
-    function generateFromBlocks() {
+    function generateFromBlocks(includeXml) {
       if (!workspace) return;
       try {
         const board = document.getElementById("boardSelect").value;
         const missionId = document.getElementById("missionSelect").value;
         const topBlocks = workspace.getTopBlocks(true);
         const codeLines = topBlocks.map(b => blockToPseudoCode(b)).filter(Boolean).join("\n\n");
-        const xml = Blockly.Xml.workspaceToDom(workspace);
-        const xmlText = Blockly.Xml.domToText(xml);
+
+        let xmlSection = "";
+        if (includeXml) {
+          const xml = Blockly.Xml.workspaceToDom(workspace);
+          xmlSection = `\n\n/* Blockly XML Structure:\n${Blockly.Xml.domToText(xml)}\n*/`;
+        }
 
         document.getElementById("blockGeneratedCode").textContent =
 `// บอร์ด: ${board} | ภารกิจ: ${missionId}
-${codeLines || "// เลือกหมวดบล็อกด้านซ้ายและลากมาต่อเพื่อสร้างโค้ด"}
-
-/* Blockly XML Structure:
-${xmlText}
-*/`;
+${codeLines || "// เลือกหมวดบล็อกด้านซ้ายและลากมาต่อเพื่อสร้างโค้ด"}${xmlSection}`;
       } catch {
         // ข้ามการอัปเดตชั่วคราวหากบล็อกกำลังถูกย้าย
       }
@@ -1703,7 +1711,7 @@ ${xmlText}
     function clearBlocks() {
       if (workspace) {
         workspace.clear();
-        generateFromBlocks();
+        generateFromBlocks(false);
       }
     }
 
@@ -1730,7 +1738,7 @@ ${xmlText}
 
       document.getElementById("btnLoadStarter").addEventListener("click", loadStarterForSelection);
       document.getElementById("btnDownloadCode").addEventListener("click", downloadTextCode);
-      document.getElementById("btnGenBlocks").addEventListener("click", generateFromBlocks);
+      document.getElementById("btnGenBlocks").addEventListener("click", () => generateFromBlocks(true));
       document.getElementById("btnClearBlocks").addEventListener("click", clearBlocks);
 
       document.getElementById("btnSendSerial").addEventListener("click", sendSerialMessage);
