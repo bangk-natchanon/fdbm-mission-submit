@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Code & Mission Submission | F-D-B-M Model</title>
+  <title>microBlock + KBIDE Mission Studio</title>
   <script src="https://unpkg.com/blockly/blockly.min.js"></script>
   <style>
     :root {
@@ -12,6 +12,7 @@
       --primary: #0f3d68;
       --accent: #0284c7;
       --accent-soft: #e0f2fe;
+      --mb-green: #16a34a;
       --kb-teal: #009688;
       --text: #1e293b;
       --muted: #64748b;
@@ -35,26 +36,26 @@
     }
 
     header {
-      background: linear-gradient(135deg, var(--primary), var(--accent));
+      background: linear-gradient(135deg, var(--primary), var(--mb-green));
       color: #fff;
-      padding: 20px;
+      padding: 18px 20px;
     }
 
     .container {
-      max-width: 1120px;
+      max-width: 1140px;
       margin: 0 auto;
       padding: 18px 16px 44px;
     }
 
     header h1 {
       margin: 0 0 4px;
-      font-size: 1.5rem;
+      font-size: 1.48rem;
     }
 
     header p {
       margin: 0;
-      opacity: 0.92;
-      font-size: 0.92rem;
+      opacity: 0.94;
+      font-size: 0.9rem;
     }
 
     .card {
@@ -68,34 +69,28 @@
 
     .card h2 {
       margin: 0 0 12px;
-      font-size: 1.12rem;
+      font-size: 1.1rem;
       color: var(--primary);
       border-bottom: 1px solid #e2e8f0;
       padding-bottom: 8px;
     }
 
-    .board-topbar {
+    .quick-bar {
       display: flex;
       flex-wrap: wrap;
-      gap: 12px;
+      gap: 10px;
       align-items: center;
       justify-content: space-between;
-      background: #f8fafc;
-      border: 1px solid var(--border);
+      background: #f0fdf4;
+      border: 1px solid #86efac;
       border-radius: 10px;
       padding: 12px 14px;
       margin-bottom: 14px;
     }
 
-    .current-board-label {
-      font-weight: 700;
-      color: var(--primary);
-      font-size: 1rem;
-    }
-
     .board-mini-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
       gap: 10px;
       margin-bottom: 14px;
     }
@@ -103,7 +98,7 @@
     .board-tile {
       border: 1.5px solid var(--border);
       border-radius: 10px;
-      padding: 10px 12px;
+      padding: 9px 12px;
       background: #fff;
       cursor: pointer;
       text-align: left;
@@ -113,23 +108,22 @@
     .board-tile:hover { border-color: var(--accent); }
 
     .board-tile.active {
-      border-color: var(--kb-teal);
-      background: #f0fdfa;
-      box-shadow: 0 0 0 2px rgba(0, 150, 136, 0.15);
+      border-color: var(--mb-green);
+      background: #f0fdf4;
+      box-shadow: 0 0 0 2px rgba(22, 163, 74, 0.15);
     }
 
     .board-tile-title {
       font-weight: 700;
-      font-size: 0.92rem;
+      font-size: 0.9rem;
       color: var(--text);
     }
 
     .board-tile-sub {
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       color: var(--muted);
     }
 
-    /* แผง Board Simulator ตามบอร์ดแต่ละชนิด */
     .sim-box {
       border: 1.5px solid var(--border);
       border-radius: 12px;
@@ -155,12 +149,13 @@
 
     .sim-screen {
       background: #0f172a;
-      color: #38bdf8;
+      color: #4ade80;
       border-radius: 10px;
       padding: 12px;
       font-family: Consolas, Monaco, "Courier New", monospace;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       min-height: 92px;
+      white-space: pre-line;
     }
 
     .sim-io {
@@ -303,31 +298,29 @@
 
     .btn-secondary:hover { background: #cbd5e1; }
 
-    .btn-teal {
+    .btn-connect {
       background: var(--kb-teal);
       color: #fff;
       border: none;
-      padding: 7px 14px;
+      padding: 8px 14px;
       border-radius: 7px;
       font-size: 0.85rem;
       font-weight: 700;
       cursor: pointer;
     }
-
-    .btn-teal:hover { opacity: 0.92; }
 
     .btn-upload {
-      background: var(--primary);
+      background: var(--mb-green);
       color: #fff;
       border: none;
-      padding: 7px 14px;
+      padding: 8px 16px;
       border-radius: 7px;
       font-size: 0.85rem;
       font-weight: 700;
       cursor: pointer;
     }
 
-    .btn-upload:hover { background: #0a2c4c; }
+    .btn-upload:hover { filter: brightness(0.95); }
 
     #blocklyDiv {
       height: 440px;
@@ -441,49 +434,56 @@
 <body>
   <header>
     <div class="container">
-      <h1>Code & Mission Submission</h1>
-      <p>ขั้นที่ 4: Mission & Mastery — จำลองการทำงานตามบอร์ดแต่ละชนิด ต่อบล็อก/เขียนโค้ด อัปโหลด และส่งงานพร้อมแนบคลิปในหน้าเดียว</p>
+      <h1>microBlock + KBIDE Mission Studio</h1>
+      <p>รวมการเชื่อมต่อ/อัปโหลดไวแบบ microBlock + บล็อกและบอร์ดสไตล์ KBIDE + จำลองบอร์ด + ส่งงานแนบคลิปในหน้าเดียว</p>
     </div>
   </header>
 
   <main class="container">
     <form id="missionForm">
       <section class="card">
-        <h2>1. เลือกบอร์ด จำลองการทำงาน ตั้งค่าพอร์ต และภารกิจ</h2>
+        <h2>1. เลือกบอร์ด เชื่อมต่อไว และเลือกภารกิจ</h2>
 
-        <div class="board-topbar">
-          <div class="current-board-label" id="currentBoardTitle">Current board : IPST-WiFi</div>
-          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
-            <input type="text" id="boardSearch" placeholder="ค้นหาบอร์ด..." oninput="filterBoardTiles()" style="width:180px; padding:6px 10px;" />
-            <select id="boardSelect" onchange="onBoardOrMissionChange()" style="width:auto; padding:6px 10px;">
-              <option value="IPST-WiFi">IPST-WiFi (บอร์ดหลัก)</option>
-              <option value="POP-32">POP-32</option>
-              <option value="POP-7">POP-7</option>
-              <option value="KidBright32iP">KidBright32iP</option>
-              <option value="AX-WiFi">AX-WiFi</option>
-              <option value="Micro:bit">Micro:bit</option>
-              <option value="Arduino Nano">Arduino Nano</option>
-              <option value="BEAM">BEAM</option>
-              <option value="Sypher Core (POP-X2)">Sypher Core (พัฒนาจาก POP-X2)</option>
-            </select>
+        <div class="quick-bar">
+          <div>
+            <strong id="currentBoardTitle">Current board : IPST-WiFi</strong>
+            <div style="font-size:0.82rem; color:var(--muted);" id="quickPortHint">พอร์ต: ยังไม่ได้เชื่อมต่อ</div>
           </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="btn-connect" onclick="connectWebSerial()">เชื่อมต่อบอร์ด</button>
+            <button type="button" class="btn-upload" onclick="uploadCurrentCode()">อัปโหลดทันที</button>
+          </div>
+        </div>
+
+        <div style="display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+          <input type="text" id="boardSearch" placeholder="ค้นหาบอร์ด..." oninput="filterBoardTiles()" style="max-width:220px; padding:6px 10px;" />
+          <select id="boardSelect" onchange="onBoardOrMissionChange()" style="max-width:280px; padding:6px 10px;">
+            <option value="IPST-WiFi">IPST-WiFi (บอร์ดหลัก)</option>
+            <option value="POP-32">POP-32</option>
+            <option value="POP-7">POP-7</option>
+            <option value="KidBright32iP">KidBright32iP</option>
+            <option value="AX-WiFi">AX-WiFi</option>
+            <option value="Micro:bit">Micro:bit</option>
+            <option value="Arduino Nano">Arduino Nano</option>
+            <option value="BEAM">BEAM</option>
+            <option value="Sypher Core (POP-X2)">Sypher Core (พัฒนาจาก POP-X2)</option>
+          </select>
         </div>
 
         <div class="board-mini-grid" id="boardTilesGrid"></div>
 
-        <!-- แผง Simulate แยกตามชนิดบอร์ด -->
         <div class="sim-box">
           <div class="sim-top">
             <strong id="simBoardHeading">Board Simulator : IPST-WiFi</strong>
             <div style="display:flex; gap:8px; flex-wrap:wrap;">
-              <button type="button" class="btn-teal" onclick="runBoardSimulation()">รันจำลองตามโค้ด</button>
+              <button type="button" class="btn-connect" onclick="runBoardSimulation()">รันจำลองตามโค้ด</button>
               <button type="button" class="btn-secondary" onclick="toggleSimLed()">สลับไฟ LED/เอาต์พุต</button>
             </div>
           </div>
           <div class="sim-stage">
             <div class="sim-screen" id="simScreen">[Simulator พร้อมแสดงผลตามบอร์ด IPST-WiFi]</div>
             <div class="sim-io">
-              <div id="simBoardProfileText"><strong>โหมดจำลอง:</strong> ESP32 + OLED / เซนเซอร์อนาล็อก + มอเตอร์</div>
+              <div id="simBoardProfileText"><strong>รูปแบบจำลอง:</strong> จำลอง ESP32 IPST-WiFi</div>
               <div class="led-row">
                 <span class="led-dot" id="simLed1"></span>
                 <span class="led-dot" id="simLed2"></span>
@@ -532,13 +532,13 @@
       </section>
 
       <section class="card">
-        <h2>2. เขียนหรือส่งโค้ด (3 รูปแบบ) อัปโหลด และเชื่อมต่อบอร์ด</h2>
+        <h2>2. เขียนหรือส่งโค้ด (3 รูปแบบ) และดูผล Serial</h2>
         <div class="mode-tabs">
           <button type="button" class="mode-btn active" id="tab-text" onclick="switchMode('text')">
             แบบที่ 1: เขียนโค้ดตัวอักษรในเว็บ
           </button>
           <button type="button" class="mode-btn" id="tab-block" onclick="switchMode('block')">
-            แบบที่ 2: ต่อบล็อกในเว็บ (สไตล์ KBIDE)
+            แบบที่ 2: ต่อบล็อกในเว็บ (KBIDE + microBlock)
           </button>
           <button type="button" class="mode-btn" id="tab-file" onclick="switchMode('file')">
             แบบที่ 3: อัปโหลดไฟล์โค้ด
@@ -549,7 +549,7 @@
           <div class="toolbar">
             <button type="button" class="btn-secondary" onclick="loadStarterForSelection()">โหลดโค้ดตั้งต้น</button>
             <button type="button" class="btn-secondary" onclick="downloadTextCode()">ดาวน์โหลดไฟล์โค้ด (.ino)</button>
-            <button type="button" class="btn-teal" onclick="connectWebSerial()">เชื่อมต่อพอร์ต</button>
+            <button type="button" class="btn-connect" onclick="connectWebSerial()">เชื่อมต่อพอร์ต</button>
             <button type="button" class="btn-upload" onclick="uploadCurrentCode()">อัปโหลดโค้ด</button>
           </div>
           <textarea id="textCodeInput" class="code-editor" spellcheck="false"></textarea>
@@ -560,12 +560,12 @@
             <span class="board-tag" id="blockBoardLabel">ชุดบล็อก: IPST-WiFi</span>
             <button type="button" class="btn-secondary" onclick="generateFromBlocks()">อัปเดตโค้ดจากบล็อก</button>
             <button type="button" class="btn-secondary" onclick="clearBlocks()">ล้างบล็อกทั้งหมด</button>
-            <button type="button" class="btn-teal" onclick="connectWebSerial()">เชื่อมต่อพอร์ต</button>
+            <button type="button" class="btn-connect" onclick="connectWebSerial()">เชื่อมต่อพอร์ต</button>
             <button type="button" class="btn-upload" onclick="uploadCurrentCode()">อัปโหลดโค้ด</button>
           </div>
           <div id="blocklyDiv"></div>
-          <label>ตัวอย่างโค้ดที่ได้จากการต่อบล็อก (ส่งพร้อมโครงสร้างบล็อกและชื่อบอร์ด)</label>
-          <div id="blockGeneratedCode" class="generated-preview">// เลือกบอร์ดและต่อบล็อกด้านบน แล้วกด "อัปเดตโค้ดจากบล็อก"</div>
+          <label>โค้ดที่ได้จากการต่อบล็อก (อัปเดตอัตโนมัติ)</label>
+          <div id="blockGeneratedCode" class="generated-preview">// เลือกบอร์ดและต่อบล็อกด้านบนเพื่อสร้างโค้ด</div>
         </div>
 
         <div id="panel-file" class="hidden">
@@ -589,7 +589,7 @@
                 <option value="CR">CR</option>
                 <option value="RAW">RAW</option>
               </select>
-              <button type="button" class="btn-teal" onclick="sendSerialMessage()">SEND</button>
+              <button type="button" class="btn-connect" onclick="sendSerialMessage()">SEND</button>
               <button type="button" class="btn-secondary" onclick="clearSerialLog()">ล้างข้อความ</button>
             </div>
             <div class="serial-log" id="serialLogBox">[พร้อมรับ-ส่งข้อความกับบอร์ดและดูสถานะการอัปโหลด]</div>
@@ -678,8 +678,8 @@
       "KidBright32iP": {
         group: "บอร์ดควบคุม",
         pinHint: "ขาพิน/พอร์ตเชื่อมต่อของ KidBright32iP",
-        simSummary: "จำลอง KidBright32iP: เมทริกซ์/การแสดงผล, เซนเซอร์, IoT/WiFi",
-        sampleTelemetry: "KidBright32iP | Light/IR=1420 | WiFi/GPIO Ready",
+        simSummary: "จำลอง KidBright32iP: การแสดงผล เซนเซอร์ และพอร์ตเชื่อมต่อ",
+        sampleTelemetry: "KidBright32iP | Light/IR=1420 | GPIO Ready",
         defaultSpeed: 150,
         defaultThreshold: 1500,
         defaultPin: 32
@@ -687,7 +687,7 @@
       "AX-WiFi": {
         group: "บอร์ดควบคุม",
         pinHint: "พอร์ตเชื่อมต่อเซนเซอร์และมอเตอร์ของ AX-WiFi",
-        simSummary: "จำลอง AX-WiFi: การเชื่อมต่อไร้สายและการควบคุมพิน/มอเตอร์",
+        simSummary: "จำลอง AX-WiFi: การเชื่อมต่อและการควบคุมพิน/มอเตอร์",
         sampleTelemetry: "AX-WiFi Ready | PIN32=450 | PWM=128",
         defaultSpeed: 128,
         defaultThreshold: 500,
@@ -696,8 +696,8 @@
       "Micro:bit": {
         group: "บอร์ดควบคุม",
         pinHint: "พิน/พอร์ตต่อพ่วงของ Micro:bit",
-        simSummary: "จำลอง Micro:bit: การแสดงผลข้อความ/สัญลักษณ์และพิน P0-P2",
-        sampleTelemetry: "Micro:bit 5x5 Matrix | Pin1=512 | Output=LOW",
+        simSummary: "จำลอง Micro:bit: การแสดงผลข้อความและพินอินพุต-เอาต์พุต",
+        sampleTelemetry: "Micro:bit Ready | Pin1=512 | Output=LOW",
         defaultSpeed: 100,
         defaultThreshold: 500,
         defaultPin: 1
@@ -705,8 +705,8 @@
       "Arduino Nano": {
         group: "บอร์ดควบคุม",
         pinHint: "ขา Digital / Analog PWM ของ Arduino Nano",
-        simSummary: "จำลอง Arduino Nano: ขา Digital I/O, Analog A0-A7 และ PWM ~3,5,6,9,10,11",
-        sampleTelemetry: "Nano ATmega328P | Pin3 PWM=150 | Serial 115200",
+        simSummary: "จำลอง Arduino Nano: ขา Digital I/O, Analog และ PWM",
+        sampleTelemetry: "Arduino Nano | Pin3 PWM=150 | Serial Ready",
         defaultSpeed: 150,
         defaultThreshold: 500,
         defaultPin: 3
@@ -714,7 +714,7 @@
       "BEAM": {
         group: "บอร์ดควบคุม",
         pinHint: "วงจร/ชุดขับเคลื่อนและการปรับแต่งเชิงกลไกของ BEAM",
-        simSummary: "จำลอง BEAM: วงจรอิเล็กทรอนิกส์เชิงพฤติกรรมและการตอบสนองต่อสิ่งเร้า",
+        simSummary: "จำลอง BEAM: วงจรอิเล็กทรอนิกส์เชิงพฤติกรรมและการตอบสนอง",
         sampleTelemetry: "BEAM Behavior Loop | Trigger=Active | Drive=100",
         defaultSpeed: 100,
         defaultThreshold: 0,
@@ -723,7 +723,7 @@
       "Sypher Core (POP-X2)": {
         group: "R&D / พัฒนาจาก POP-X2",
         pinHint: "พินทดลองที่พัฒนาต่อยอดจาก POP-X2 บน Sypher Core",
-        simSummary: "จำลอง Sypher Core (ต่อยอดจาก POP-X2): ทดสอบพินและลอจิกขั้นสูง",
+        simSummary: "จำลอง Sypher Core (ต่อยอดจาก POP-X2): ทดสอบพินและลอจิก",
         sampleTelemetry: "Sypher Core (POP-X2) | PIN25=460 | PWM=128",
         defaultSpeed: 128,
         defaultThreshold: 500,
@@ -1457,6 +1457,9 @@
       document.getElementById("currentBoardTitle").textContent = `Current board : ${board}`;
       document.getElementById("statusBoardText").textContent = `Board : ${board}`;
       document.getElementById("statusPortText").textContent = `Port : ${port} @ ${baud}`;
+      if (!serialPortObj) {
+        document.getElementById("quickPortHint").textContent = `พอร์ตตั้งต้น: ${port} @ ${baud} (กด "เชื่อมต่อบอร์ด" เพื่อเชื่อมพอร์ตจริง)`;
+      }
     }
 
     function initMissionOptions() {
@@ -1579,6 +1582,7 @@ void loop() {
         serialPortObj = await navigator.serial.requestPort();
         await serialPortObj.open({ baudRate: baud });
         document.getElementById("serialConnState").textContent = `สถานะ: เชื่อมต่อแล้ว (${baud})`;
+        document.getElementById("quickPortHint").textContent = `เชื่อมต่อพอร์ตจริงแล้ว @ ${baud}`;
         logBox.innerHTML += `\n[เชื่อมต่อพอร์ตสำเร็จ @ ${baud}]`;
         logBox.scrollTop = logBox.scrollHeight;
       } catch {
@@ -1609,7 +1613,7 @@ void loop() {
           logBox.innerHTML += `\n[UPLOAD ERROR] ส่งข้อมูลไปที่พอร์ตไม่สำเร็จ`;
         }
       } else {
-        logBox.innerHTML += `\n[UPLOAD READY] เตรียมโค้ดของบอร์ด ${board} เรียบร้อย (หากต้องการส่งตรงเข้าพอร์ต ให้กด "เชื่อมต่อพอร์ต" บน Chrome/Edge หรือดาวน์โหลดไฟล์ .ino)`;
+        logBox.innerHTML += `\n[UPLOAD READY] เตรียมโค้ดของบอร์ด ${board} เรียบร้อย (กด "เชื่อมต่อบอร์ด" บน Chrome/Edge เพื่อส่งตรงเข้าพอร์ต หรือดาวน์โหลดไฟล์ .ino)`;
       }
       logBox.scrollTop = logBox.scrollHeight;
     }
@@ -1878,7 +1882,7 @@ ${xmlText}
 
       const modeLabel = {
         text: "แบบที่ 1: เขียนโค้ดตัวอักษรในเว็บ",
-        block: "แบบที่ 2: ต่อบล็อกในเว็บ (สไตล์ KBIDE)",
+        block: "แบบที่ 2: ต่อบล็อกในเว็บ (KBIDE + microBlock)",
         file: "แบบที่ 3: อัปโหลดไฟล์โค้ด"
       }[currentMode];
 
